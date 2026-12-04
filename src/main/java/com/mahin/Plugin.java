@@ -65,6 +65,13 @@ public class Plugin extends JavaPlugin implements Listener {
     private boolean SuppressMerchantDeathMessage;
     private Component NoPermissionMessage;
     private Component ItemCraftingNotAllowedMessage;
+    private List<String> SpawnEventCommands = null;
+    private List<String> DespawnEventCommands = null;
+    private List<String> KillEventCommands = null;
+    private List<String> ClickEventCommands = null;
+    private List<String> ConvertToShopkeeperEventCommands = null;
+    private List<String> HealEventCommands = null;
+    private List<String> ItemCraftEventCommands = null;
     private List<WorldConfiguration> worlds = new ArrayList<>();
     private List<Merchant> merchants = new ArrayList<>();
     private String UpdateStatus;
@@ -131,6 +138,8 @@ public class Plugin extends JavaPlugin implements Listener {
         public Component FollowDialogue;
         public Component NonShopkeeperUnfollowDialogue;
         public Component ShopkeeperUnfollowDialogue;
+        public Component IncorrectFoodItemDialogue;
+        public Component FullHealthDialogue;
         public int LostDistance;
         public Component StuckDialogue;
         public Component NonShopkeeperLostDialogue;
@@ -152,7 +161,7 @@ public class Plugin extends JavaPlugin implements Listener {
         public Component SellIconName;
         public List<Component> SellIconLore;
         public ItemStack SellGUIIcon;
-        public Merchant(String id, String name, String shop, String SkinValue, String SkinSignature, Component SpawnText, Component InteractionDialogue, Component CorrectItemDialogue, Component IncorrectItemDialogue, Component FollowDialogue, Component NonShopkeeperUnfollowDialogue, Component ShopkeeperUnfollowDialogue, int LostDistance, Component StuckDialogue, Component NonShopkeeperLostDialogue, Component ShopkeeperLostDialogue, boolean glow, int SpawnRadius, int DespawnTime, String ItemId, Component ItemName, List<Component> ItemLore, String ItemCMD, ItemStack item, Inventory ItemCraftingRecipeGUI, Material ShopIconMaterial, Component ShopIconName, List<Component> ShopIconLore, ItemStack ShopIcon, Material SellIconMaterial, Component SellIconName, List<Component> SellIconLore, ItemStack SellGUIIcon) {
+        public Merchant(String id, String name, String shop, String SkinValue, String SkinSignature, Component SpawnText, Component InteractionDialogue, Component CorrectItemDialogue, Component IncorrectItemDialogue, Component FollowDialogue, Component NonShopkeeperUnfollowDialogue, Component ShopkeeperUnfollowDialogue, Component IncorrectFoodItemDialogue, Component FullHealthDialogue, int LostDistance, Component StuckDialogue, Component NonShopkeeperLostDialogue, Component ShopkeeperLostDialogue, boolean glow, int SpawnRadius, int DespawnTime, String ItemId, Component ItemName, List<Component> ItemLore, String ItemCMD, ItemStack item, Inventory ItemCraftingRecipeGUI, Material ShopIconMaterial, Component ShopIconName, List<Component> ShopIconLore, ItemStack ShopIcon, Material SellIconMaterial, Component SellIconName, List<Component> SellIconLore, ItemStack SellGUIIcon) {
             this.id = id;
             this.name = name;
             this.shop = shop;
@@ -165,6 +174,8 @@ public class Plugin extends JavaPlugin implements Listener {
             this.FollowDialogue = FollowDialogue;
             this.NonShopkeeperUnfollowDialogue = NonShopkeeperUnfollowDialogue;
             this.ShopkeeperUnfollowDialogue = ShopkeeperUnfollowDialogue;
+            this.IncorrectFoodItemDialogue = IncorrectFoodItemDialogue;
+            this.FullHealthDialogue = FullHealthDialogue;
             this.LostDistance = LostDistance;
             this.StuckDialogue = StuckDialogue;
             this.NonShopkeeperLostDialogue = NonShopkeeperLostDialogue;
@@ -218,6 +229,23 @@ public class Plugin extends JavaPlugin implements Listener {
         item.setItemMeta(meta);
         return item;
     }
+    private void ExecuteEventCommands(List<String> commands, int NPCId, String MerchantId, String MerchantName, String MerchantVariant, String MerchantShop, int MerchantX, int MerchantY, int MerchantZ, String player, int PlayerX, int PlayerY, int PlayerZ, String world, double OldHealth, double NewHealth) {
+        if (commands != null) {
+            for (String command : commands) {
+                if (NPCId != -1) {
+                    command = command.replace("%npc_id%", Integer.toString(NPCId)).replace("%merchant_variant%", MerchantVariant).replace("%merchant_x%", Integer.toString(MerchantX)).replace("%merchant_y%", Integer.toString(MerchantY)).replace("%merchant_z%", Integer.toString(MerchantZ));
+                }
+                command = command.replace("%merchant_id%", MerchantId).replace("%merchant_name%", MerchantName).replace("%merchant_shop%", MerchantShop).replace("%world%", world);
+                if (player != null) {
+                    command = command.replace("%player%", player).replace("%player_x%", Integer.toString(PlayerX)).replace("%player_y%", Integer.toString(PlayerY)).replace("%player_z%", Integer.toString(PlayerZ));
+                }
+                if (OldHealth != -1) {
+                    command = command.replace("%old_health%", Double.toString(OldHealth)).replace("%new_health%", Double.toString(NewHealth));
+                }
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
+            }
+        }
+    }
     private void CreateMerchant(Merchant MerchantData, Location location, Player player) {
         NPC npc = CitizensAPI.getNPCRegistry().createNPC(EntityType.PLAYER, MerchantData.name);
         MetadataStore NPCData = npc.data();
@@ -270,6 +298,9 @@ public class Plugin extends JavaPlugin implements Listener {
         if (MerchantData.SpawnText != null) {
             player.sendMessage(MerchantData.SpawnText);
         }
+        Location NPCLocation = npc.getEntity().getLocation();
+        Location PlayerLocation = player.getLocation();
+        ExecuteEventCommands(SpawnEventCommands, npc.getId(), MerchantData.id, MerchantData.name, NPCData.get("merchant_variant"), MerchantData.shop, NPCLocation.getBlockX(), NPCLocation.getBlockY(), NPCLocation.getBlockZ(), player.getName(), PlayerLocation.getBlockX(), PlayerLocation.getBlockY(), PlayerLocation.getBlockZ(), NPCLocation.getWorld().getName(), -1, -1);
     }
     private Merchant GetMerchantData(String id) {
         for (int i=0; i<merchants.size(); i++) {
@@ -287,10 +318,10 @@ public class Plugin extends JavaPlugin implements Listener {
         // ---------------------------------------------
         // LEGACY CODE
         // ---------------------------------------------
-        if (config.getDouble("config_version") < 3.4)
+        if (config.getDouble("config_version") < 3.5)
         {
             File OldConfigFile = new File(getDataFolder(), "config.yml");
-            File BackupFile = new File(getDataFolder(), "old_config_4.yml");
+            File BackupFile = new File(getDataFolder(), "old_config_5.yml");
             try
             {
                 String OldContent = new String(java.nio.file.Files.readAllBytes(OldConfigFile.toPath()));
@@ -304,7 +335,7 @@ public class Plugin extends JavaPlugin implements Listener {
             }
             saveDefaultConfig();
             reloadConfig();
-            getLogger().warning("Old config backed up to old_config_4.yml. A new default config has been generated.");
+            getLogger().warning("Old config backed up to old_config_5.yml. A new default config has been generated.");
             config = getConfig();
         }
         // ---------------------------------------------
@@ -315,7 +346,10 @@ public class Plugin extends JavaPlugin implements Listener {
                 String NPCMerchantVariant = NPCData.get("merchant_variant");
                 if (NPCMerchantVariant != null && (NPCMerchantVariant.equals("stray") || NPCMerchantVariant.equals("stray_moving"))) {
                     if (System.currentTimeMillis() - (long) NPCData.get("creation_time") >= GetMerchantData(NPCData.get("merchant_id")).DespawnTime * 1000L) {
+                        Merchant MerchantData = GetMerchantData(NPCData.get("merchant_id"));
+                        Location NPCLocation = npc.getEntity().getLocation();
                         npc.destroy();
+                        ExecuteEventCommands(DespawnEventCommands, npc.getId(), MerchantData.id, MerchantData.name, NPCMerchantVariant, MerchantData.shop, NPCLocation.getBlockX(), NPCLocation.getBlockY(), NPCLocation.getBlockZ(), null, -1, -1, -1, NPCLocation.getWorld().getName(), -1, -1);
                     }
                 }
             }
@@ -328,6 +362,34 @@ public class Plugin extends JavaPlugin implements Listener {
         String RawItemCraftingNotAllowedMessage = config.getString("messages.item_crafting_not_allowed");
         if (RawItemCraftingNotAllowedMessage != null) {
             ItemCraftingNotAllowedMessage = MiniMessageInstance.deserialize(RawItemCraftingNotAllowedMessage);
+        }
+        List<String> RawSpawnEventCommands = config.getStringList("events.on_spawn");
+        if (!RawSpawnEventCommands.isEmpty()) {
+            SpawnEventCommands = RawSpawnEventCommands;
+        }
+        List<String> RawDespawnEventCommands = config.getStringList("events.on_despawn");
+        if (!RawDespawnEventCommands.isEmpty()) {
+            DespawnEventCommands = RawDespawnEventCommands;
+        }
+        List<String> RawKillEventCommands = config.getStringList("events.on_kill");
+        if (!RawKillEventCommands.isEmpty()) {
+            KillEventCommands = RawKillEventCommands;
+        }
+        List<String> RawClickEventCommands = config.getStringList("events.on_click");
+        if (!RawClickEventCommands.isEmpty()) {
+            ClickEventCommands = RawClickEventCommands;
+        }
+        List<String> RawConvertToShopkeeperEventCommands = config.getStringList("events.on_convert_to_shopkeeper");
+        if (!RawConvertToShopkeeperEventCommands.isEmpty()) {
+            ConvertToShopkeeperEventCommands = RawConvertToShopkeeperEventCommands;
+        }
+        List<String> RawHealEventCommands = config.getStringList("events.on_heal");
+        if (!RawHealEventCommands.isEmpty()) {
+            HealEventCommands = RawHealEventCommands;
+        }
+        List<String> RawItemCraftEventCommands = config.getStringList("events.on_item_craft");
+        if (!RawItemCraftEventCommands.isEmpty()) {
+            ItemCraftEventCommands = RawItemCraftEventCommands;
         }
         ConfigurationSection MerchantsSection = config.getConfigurationSection("merchants");
         HashMap<String, String> ItemIds = new HashMap<>();
@@ -349,6 +411,8 @@ public class Plugin extends JavaPlugin implements Listener {
             Component FollowDialogue = MiniMessageInstance.deserialize(MerchantSection.getString("follow_dialogue"));
             Component NonShopkeeperUnfollowDialogue = MiniMessageInstance.deserialize(MerchantSection.getString("non_shopkeeper_unfollow_dialogue"));
             Component ShopkeeperUnfollowDialogue = MiniMessageInstance.deserialize(MerchantSection.getString("shopkeeper_unfollow_dialogue"));
+            Component IncorrectFoodItemDialogue = MiniMessageInstance.deserialize(MerchantSection.getString("incorrect_food_item_dialogue"));
+            Component FullHealthDialogue = MiniMessageInstance.deserialize(MerchantSection.getString("full_health_dialogue"));
             int LostDistance = MerchantSection.getInt("lost_distance");
             Component StuckDialogue = MerchantSection.getString("stuck_dialogue") != null ? MiniMessageInstance.deserialize(MerchantSection.getString("stuck_dialogue")) : null;
             Component NonShopkeeperLostDialogue = MerchantSection.getString("non_shopkeeper_lost_dialogue") != null ? MiniMessageInstance.deserialize(MerchantSection.getString("non_shopkeeper_lost_dialogue")) : null;
@@ -408,7 +472,7 @@ public class Plugin extends JavaPlugin implements Listener {
                 SellGUIIconLore.add(MiniMessageInstance.deserialize(line));
             }
             ItemStack SellGUIIcon = CreateItem(SellGUIIconMaterial, SellGUIIconName, SellGUIIconLore, null, null);
-            Merchant merchant = new Merchant(id, name, shop, SkinValue, SkinSignature, SpawnText, InteractionDialogue, CorrectItemDialogue, IncorrectItemDialogue, FollowDialogue, NonShopkeeperUnfollowDialogue, ShopkeeperUnfollowDialogue, LostDistance, StuckDialogue, NonShopkeeperLostDialogue, ShopkeeperLostDialogue, glow, SpawnRadius, DespawnTime, ItemId, ItemName, ItemLore, ItemCMD, item, ItemCraftingRecipeGUI, ShopIconMaterial, ShopIconName, ShopIconLore, ShopIcon, SellGUIIconMaterial, SellGUIIconName, SellGUIIconLore, SellGUIIcon);
+            Merchant merchant = new Merchant(id, name, shop, SkinValue, SkinSignature, SpawnText, InteractionDialogue, CorrectItemDialogue, IncorrectItemDialogue, FollowDialogue, NonShopkeeperUnfollowDialogue, ShopkeeperUnfollowDialogue, IncorrectFoodItemDialogue, FullHealthDialogue, LostDistance, StuckDialogue, NonShopkeeperLostDialogue, ShopkeeperLostDialogue, glow, SpawnRadius, DespawnTime, ItemId, ItemName, ItemLore, ItemCMD, item, ItemCraftingRecipeGUI, ShopIconMaterial, ShopIconName, ShopIconLore, ShopIcon, SellGUIIconMaterial, SellGUIIconName, SellGUIIconLore, SellGUIIcon);
             merchants.add(merchant);
         }
         if (merchants.isEmpty()) {
@@ -499,10 +563,10 @@ public class Plugin extends JavaPlugin implements Listener {
                 scanner.close();
             }
         }
-        if (VersionInteger > 120) {
+        if (VersionInteger > 121) {
             UpdateStatus = "There is a new version available: v" + VersionString;
         }
-        else if (VersionInteger == 120) {
+        else if (VersionInteger == 121) {
             UpdateStatus = "You are using the latest version";
         }
         else {
@@ -593,7 +657,7 @@ public class Plugin extends JavaPlugin implements Listener {
             }
         }
         getLogger().info("=============================================");
-        getLogger().info("Wandering Merchants v1.2.0");
+        getLogger().info("Wandering Merchants v1.2.1");
         getLogger().info("Made by MahinBro001238");
         getLogger().info("Licensed under the Apache License 2.0");
         getLogger().info("For support: https://discord.gg/8yrbGUCFFD");
@@ -616,8 +680,11 @@ public class Plugin extends JavaPlugin implements Listener {
                         String ItemId = ItemMeta.getPersistentDataContainer().get(MerchantItemKey, PersistentDataType.STRING);
                         boolean ItemsMerchantFound = false;
                         for (MerchantConfiguration MerchantConfiguration: WorldConfiguration.UsedMerchants) {
-                            if (GetMerchantData(MerchantConfiguration.id).ItemId.equals(ItemId)) {
+                            Merchant MerchantData = GetMerchantData(MerchantConfiguration.id);
+                            if (MerchantData.ItemId.equals(ItemId)) {
                                 ItemsMerchantFound = true;
+                                Location PlayerLocation = player.getLocation();
+                                ExecuteEventCommands(ItemCraftEventCommands, -1, MerchantData.id, MerchantData.name, null, MerchantData.shop, -1, -1, -1, player.getName(), PlayerLocation.getBlockX(), PlayerLocation.getBlockY(), PlayerLocation.getBlockZ(), WorldName, -1, -1);
                                 break;
                             }
                         }
@@ -651,7 +718,8 @@ public class Plugin extends JavaPlugin implements Listener {
                 Player player = event.getClicker();
                 String PlayerName = player.getName();
                 Merchant MerchantData = GetMerchantData(NPCMerchantId);
-                Inventory GUI = Bukkit.createInventory(new InventoryOwner(npc.getId() + " " + NPCMerchantVariant), 45, Component.text(NPCName));
+                int NPCId = npc.getId();
+                Inventory GUI = Bukkit.createInventory(new InventoryOwner(NPCId + " " + NPCMerchantVariant), 45, Component.text(NPCName));
                 ItemStack TalkToMerchant = CreateItem(Material.PAPER, Component.text("Talk to " + NPCName), null, null, null);
                 ItemStack MerchantItemInteraction = CreateItem(Material.ENCHANTED_BOOK, MerchantData.ItemName, List.of(Component.text("Left click to give ").append(MerchantData.ItemName).append(Component.text(" to " + NPCName)), Component.text("Right click to view ").append(MerchantData.ItemName).append(Component.text(" recipe"))), MerchantData.ItemCMD, null);
                 ItemStack ShopIcon = MerchantData.ShopIcon;
@@ -702,6 +770,9 @@ public class Plugin extends JavaPlugin implements Listener {
                 }
                 GUI.setItem(36, CreateItem(Material.REDSTONE_BLOCK, Component.text("Health: " + String.format("%.1f", ((LivingEntity) npc.getEntity()).getHealth()) + "/20.0"), null, null, null));
                 player.openInventory(GUI);
+                Location NPCLocation = npc.getEntity().getLocation();
+                Location PlayerLocation = player.getLocation();
+                ExecuteEventCommands(ClickEventCommands, NPCId, NPCMerchantId, MerchantData.name, NPCMerchantVariant, MerchantData.shop, NPCLocation.getBlockX(), NPCLocation.getBlockY(), NPCLocation.getBlockZ(), PlayerName, PlayerLocation.getBlockX(), PlayerLocation.getBlockY(), PlayerLocation.getBlockZ(), NPCLocation.getWorld().getName(), -1, -1);
             }
         }
     }
@@ -713,7 +784,8 @@ public class Plugin extends JavaPlugin implements Listener {
             event.setCancelled(true);
             if (inventory.getItem(20) != null) {
                 String[] InventoryOwner = ((InventoryOwner) owner).owner.split(" ");
-                NPC npc = CitizensAPI.getNPCRegistry().getById(Integer.parseInt(InventoryOwner[0]));
+                int NPCId = Integer.parseInt(InventoryOwner[0]);
+                NPC npc = CitizensAPI.getNPCRegistry().getById(NPCId);
                 if (npc != null) {
                     MetadataStore NPCData = npc.data();
                     String NPCMerchantVariant = NPCData.get("merchant_variant");
@@ -742,7 +814,11 @@ public class Plugin extends JavaPlugin implements Listener {
                                         ItemInHand.setAmount(ItemInHand.getAmount()-1);
                                         player.sendMessage(MerchantData.CorrectItemDialogue);
                                         NPCData.remove("merchant_viewers");
-                                        NPCData.setPersistent("merchant_variant", NPCMerchantVariant.replace("stray", "shopkeeper"));
+                                        String NewNPCMerchantVariant = NPCMerchantVariant.replace("stray", "shopkeeper");
+                                        NPCData.setPersistent("merchant_variant", NewNPCMerchantVariant);
+                                        Location NPCLocation = npc.getEntity().getLocation();
+                                        Location PlayerLocation = player.getLocation();
+                                        ExecuteEventCommands(ConvertToShopkeeperEventCommands, NPCId, MerchantData.id, MerchantData.name, NewNPCMerchantVariant, MerchantData.shop, NPCLocation.getBlockX(), NPCLocation.getBlockY(), NPCLocation.getBlockZ(), player.getName(), PlayerLocation.getBlockX(), PlayerLocation.getBlockY(), PlayerLocation.getBlockZ(), NPCLocation.getWorld().getName(), -1, -1);
                                     }
                                     else {
                                         player.sendMessage(MerchantData.IncorrectItemDialogue);
@@ -782,6 +858,44 @@ public class Plugin extends JavaPlugin implements Listener {
                                 }
                             }
                             player.closeInventory();
+                        }
+                        else if (slot == 36) {
+                            ItemStack ItemInHand = player.getInventory().getItemInMainHand();
+                            Material ItemType = ItemInHand.getType();
+                            int HealAmount = 0;
+                            if (ItemType == Material.COOKED_BEEF) {
+                                HealAmount = 4;
+                            }
+                            else if (ItemType == Material.COOKED_PORKCHOP) {
+                                HealAmount = 4;
+                            }
+                            else if (ItemType == Material.COOKED_MUTTON) {
+                                HealAmount = 3;
+                            }
+                            else if (ItemType == Material.COOKED_CHICKEN) {
+                                HealAmount = 3;
+                            }
+                            if (HealAmount != 0) {
+                                LivingEntity entity = (LivingEntity) npc.getEntity();
+                                double CurrentHealth = entity.getHealth();
+                                if (CurrentHealth < 20) {
+                                    ItemInHand.setAmount(ItemInHand.getAmount() - 1);
+                                    double NewHealth = Math.min(CurrentHealth + HealAmount, 20);
+                                    entity.setHealth(NewHealth);
+                                    inventory.setItem(36, CreateItem(Material.REDSTONE_BLOCK, Component.text("Health: " + String.format("%.1f", NewHealth) + "/20.0"), null, null, null));
+                                    Location NPCLocation = npc.getEntity().getLocation();
+                                    Location PlayerLocation = player.getLocation();
+                                    ExecuteEventCommands(HealEventCommands, NPCId, NPCData.get("merchant_id"), MerchantData.name, NPCMerchantVariant, MerchantData.shop, NPCLocation.getBlockX(), NPCLocation.getBlockY(), NPCLocation.getBlockZ(), player.getName(), PlayerLocation.getBlockX(), PlayerLocation.getBlockY(), PlayerLocation.getBlockZ(), NPCLocation.getWorld().getName(), CurrentHealth, NewHealth);
+                                }
+                                else {
+                                    player.sendMessage(MerchantData.FullHealthDialogue);
+                                    player.closeInventory();
+                                }
+                            }
+                            else {
+                                player.sendMessage(MerchantData.IncorrectFoodItemDialogue);
+                                player.closeInventory();
+                            }
                         }
                     }
                 }
@@ -849,10 +963,22 @@ public class Plugin extends JavaPlugin implements Listener {
     public void OnNPCDeath(PlayerDeathEvent event) {
         NPC npc = CitizensAPI.getNPCRegistry().getNPC(event.getEntity());
         if (npc != null) {
-            if (npc.data().get("merchant_id") != null) {
+            MetadataStore NPCData = npc.data();
+            if (NPCData.get("merchant_id") != null) {
                 npc.destroy();
                 if (SuppressMerchantDeathMessage) {
                     event.deathMessage(null);
+                }
+                String MerchantId = NPCData.get("merchant_id");
+                String NPCMerchantVariant = NPCData.get("merchant_variant");
+                Location NPCLocation = npc.getEntity().getLocation();
+                Player killer = event.getEntity().getKiller();
+                if (killer != null) {
+                    Location KillerLocation = killer.getLocation();
+                    ExecuteEventCommands(KillEventCommands, npc.getId(), MerchantId, npc.getName(), NPCMerchantVariant, GetMerchantData(MerchantId).shop, NPCLocation.getBlockX(), NPCLocation.getBlockY(), NPCLocation.getBlockZ(), killer.getName(), KillerLocation.getBlockX(), KillerLocation.getBlockY(), KillerLocation.getBlockZ(), NPCLocation.getWorld().getName(), -1, -1);
+                }
+                else {
+                    ExecuteEventCommands(KillEventCommands, npc.getId(), MerchantId, npc.getName(), NPCMerchantVariant, GetMerchantData(MerchantId).shop, NPCLocation.getBlockX(), NPCLocation.getBlockY(), NPCLocation.getBlockZ(), null, -1, -1, -1, NPCLocation.getWorld().getName(), -1, -1);
                 }
             }
         }
@@ -866,7 +992,7 @@ public class Plugin extends JavaPlugin implements Listener {
     }
     @Override
     public void onDisable() {
-        getLogger().info("Wandering Merchants v1.2.0 has been disabled");
+        getLogger().info("Wandering Merchants v1.2.1 has been disabled");
     }
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
@@ -1057,6 +1183,8 @@ public class Plugin extends JavaPlugin implements Listener {
                                         CommandExecutor.sendMessage(Component.empty().append(Component.text("Follow Dialogue: ", NamedTextColor.GOLD)).append(MerchantData.FollowDialogue));
                                         CommandExecutor.sendMessage(Component.empty().append(Component.text("Non Shopkeeper Unfollow Dialogue: ", NamedTextColor.GOLD)).append(MerchantData.NonShopkeeperUnfollowDialogue));
                                         CommandExecutor.sendMessage(Component.empty().append(Component.text("Shopkeeper Unfollow Dialogue: ", NamedTextColor.GOLD)).append(MerchantData.ShopkeeperUnfollowDialogue));
+                                        CommandExecutor.sendMessage(Component.empty().append(Component.text("Incorrect Food Item Dialogue: ", NamedTextColor.GOLD)).append(MerchantData.IncorrectFoodItemDialogue));
+                                        CommandExecutor.sendMessage(Component.empty().append(Component.text("Full Health Dialogue: ", NamedTextColor.GOLD)).append(MerchantData.FullHealthDialogue));
                                         CommandExecutor.sendMessage(Component.empty().append(Component.text("Lost Distance: ", NamedTextColor.GOLD)).append(Component.text(MerchantData.LostDistance)));
                                         CommandExecutor.sendMessage(Component.empty().append(Component.text("Stuck Dialogue: ", NamedTextColor.GOLD)).append(MerchantData.StuckDialogue != null ? MerchantData.StuckDialogue : Component.text("null")));
                                         CommandExecutor.sendMessage(Component.empty().append(Component.text("Non Shopkeeper Lost Dialogue: ", NamedTextColor.GOLD)).append(MerchantData.NonShopkeeperLostDialogue != null ? MerchantData.NonShopkeeperLostDialogue : Component.text("null")));

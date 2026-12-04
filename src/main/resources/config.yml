@@ -1,5 +1,5 @@
 # =============================================
-# Wandering Merchants v1.2.0
+# Wandering Merchants v1.2.1
 # Made by MahinBro001238
 # Licensed under the Apache License 2.0
 # For support or questions, join my discord server:
@@ -7,7 +7,7 @@
 # =============================================
 
 #DO NOT CHANGE THIS VALUE
-config_version: 3.4
+config_version: 3.5
 
 # How often the plugin checks for merchants that should despawn, in seconds
 # Warning: If this value is too high, merchants may stay longer than the specified despawn time
@@ -57,6 +57,8 @@ messages:
 #   %player_y%          - the player's Y coordinate
 #   %player_z%          - the player's Z coordinate
 #   %world%             - the world name
+#   %old_health%   - the original health of the merchant before it got healed, exclusive to on_heal event
+#   %new_health%   - the new health of the merchant after it got healed, exclusive to on_heal event
 # If you don't want any commands to run for an event, set it to null like
 #
 # on_spawn: null
@@ -67,9 +69,6 @@ messages:
 #   - "say %merchant_name% has appeared in %world%!"
 #   - "broadcast A merchant is here!"
 #
-# EVENTS SECTION IS UNDER DEVELOPMENT AND NOT USABLE IN VERSION 1.2.0
-# I added this section even though its not being used so that I don't have to migrate the config again
-# To learn about when this section becomes usable, make sure to read the release notes of future releases
 events:
 
   # When a merchant spawns into a world
@@ -83,9 +82,6 @@ events:
   # Player related placeholders are not available if the merchant was not killed by a player
   on_kill: null
 
-  # When a merchant takes damage
-  on_damage: null
-
   # When a player clicks on a merchant NPC
   on_click: null
 
@@ -96,7 +92,7 @@ events:
   on_heal: null
 
   # When a player crafts an item using a merchant's recipe
-  # Merchant related placeholders except %merchant_id% and %npc_id% are not available for this event
+  # %npc_id%, %merchant_variant% and merchant coordinate related placeholders are not available for this event
   on_item_craft: null
 
   # When a merchant begins following a player
@@ -264,6 +260,12 @@ merchants:
     # The message the shopkeeper varaint of the merchant says to a player when it stops following the player
     shopkeeper_unfollow_dialogue: "Sylphie: I shall remain here. Return when you seek enchanted knowledge."
 
+    # The message the merchant says when the player tries to heal them with the wrong food item
+    incorrect_food_item_dialogue: "Sylphie: That is not suitable sustenance for one who channels arcane forces. Bring me properly cooked meat."
+
+    # The message the merchant says when the player tries to heal them but they are already at full health
+    full_health_dialogue: "Sylphie: My arcane reserves are fully restored. Your offering is appreciated, but unnecessary."
+
     # When the merchant gets stuck while following a player, if the player is beyond this distance (in blocks)
     # the merchant gives up and considers the player lost
     # If the player is within this distance, the merchant keeps retrying
@@ -381,6 +383,8 @@ merchants:
     follow_dialogue: "Bruna: All right, I will come along. Just point me toward the work."
     non_shopkeeper_unfollow_dialogue: "Bruna: That's far enough for now. I'll carry on from here."
     shopkeeper_unfollow_dialogue: "Bruna: Right, I'll wait here. Come by when you need stone or something carved."
+    incorrect_food_item_dialogue: "Bruna: That's no good for healing. Bring me cooked meat."
+    full_health_dialogue: "Bruna: I'm fine. Save it for when I actually need it."
     lost_distance: 50
     stuck_dialogue: "Bruna: Hold on, this path's tighter than it looks. I'll find a way through."
     non_shopkeeper_lost_dialogue: "Bruna: Can't see you anymore. I've got stone to move, so I'll be heading out."
@@ -426,6 +430,8 @@ merchants:
     follow_dialogue: "Mara: Let us get moving! There is a whole world waiting to be dug up."
     non_shopkeeper_unfollow_dialogue: "Mara: I'll take it from here. There's plenty more ground to cover."
     shopkeeper_unfollow_dialogue: "Mara: I'll set up here, then. Come back when you need natural blocks or supplies."
+    incorrect_food_item_dialogue: "Mara: Nope, that won't fill me up! Bring me some cooked meat!"
+    full_health_dialogue: "Mara: Aww, thanks! But I'm totally full up already!"
     lost_distance: 50
     stuck_dialogue: "Mara: Whoa, bit of a blockage! Just let me dig my way around!"
     non_shopkeeper_lost_dialogue: "Mara: Hey! Where'd you wander off to? No use waiting around — I've got more ground to cover!"
@@ -471,6 +477,8 @@ merchants:
     follow_dialogue: "Dorian: Lead the way, my friend. Perhaps the journey will offer some inspiration."
     non_shopkeeper_unfollow_dialogue: "Dorian: Then we shall part here. There are more sights to see and inspiration to find."
     shopkeeper_unfollow_dialogue: "Dorian: Very well, I shall remain here. Return when your eye for beauty needs satisfying."
+    incorrect_food_item_dialogue: "Dorian: My friend, one cannot restore a craftsman's spirit with that. Bring me properly cooked meat."
+    full_health_dialogue: "Dorian: A generous thought, my friend, but I am in fine health. Hold onto that for now."
     lost_distance: 50
     stuck_dialogue: "Dorian: Oh, what an unfortunate obstruction! A moment, I'll find a more graceful route."
     non_shopkeeper_lost_dialogue: "Dorian: And just like that, my audience has vanished. I'll take my wares elsewhere."
@@ -516,6 +524,8 @@ merchants:
     follow_dialogue: "Marcus: Very well. Lead on; let us see whether this trip proves worthwhile."
     non_shopkeeper_unfollow_dialogue: "Marcus: Our arrangement ends here. I have other prospects to pursue."
     shopkeeper_unfollow_dialogue: "Marcus: I shall remain here. Return when you're ready to do business."
+    incorrect_food_item_dialogue: "Marcus: Unacceptable. Cooked meat only. Do not waste my time."
+    full_health_dialogue: "Marcus: Unnecessary. I am at full strength."
     lost_distance: 50
     stuck_dialogue: "Marcus: Hm. Route obstructed. I'll recalculate and proceed."
     non_shopkeeper_lost_dialogue: "Marcus: Client out of range. This isn't a profitable use of my time; I'm moving on."
@@ -560,6 +570,8 @@ merchants:
     follow_dialogue: "Edmund: Let us get going, then. There is always more to grow and gather."
     non_shopkeeper_unfollow_dialogue: "Edmund: I'll head back to my own work now. The fields won't tend themselves."
     shopkeeper_unfollow_dialogue: "Edmund: I'll stay here for now. Come by when you need crops or farming supplies."
+    incorrect_food_item_dialogue: "Edmund: I appreciate the thought, but I need cooked meat to recover."
+    full_health_dialogue: "Edmund: Thank you, truly, but I'm feeling quite well already."
     lost_distance: 50
     stuck_dialogue: "Edmund: Oh, that's a bit of a snag. I'll work my way around it."
     non_shopkeeper_lost_dialogue: "Edmund: Can't find you now. Best get back to the fields — there's plenty to be done."
@@ -604,6 +616,8 @@ merchants:
     follow_dialogue: "Gordan: All right, friend! Lead on, and let us hope there is something good to eat along the way."
     non_shopkeeper_unfollow_dialogue: "Gordan: All right, I'll stop here. I've got a kitchen to get back to."
     shopkeeper_unfollow_dialogue: "Gordan: I'll stay here and keep the food coming. Come back hungry, friend!"
+    incorrect_food_item_dialogue: "Gordan: Friend, I know good food, and that isn't it. Bring me some cooked meat!"
+    full_health_dialogue: "Gordan: Ha, I appreciate it, but I'm already stuffed and healthy!"
     lost_distance: 50
     stuck_dialogue: "Gordan: Well, that's a stubborn little obstacle, friend! I'll get around it."
     non_shopkeeper_lost_dialogue: "Gordan: Hey, friend, where'd you go? Guess I'll be moving along before the food gets cold!"
@@ -647,6 +661,8 @@ merchants:
     follow_dialogue: "Seraphim: Lead on. A good craftsperson knows that fine work can be found anywhere."
     non_shopkeeper_unfollow_dialogue: "Seraphim: This is where I leave you. I've tools to mend and work to return to."
     shopkeeper_unfollow_dialogue: "Seraphim: I'll stay here. Come back when you need a dependable tool."
+    incorrect_food_item_dialogue: "Seraphim: That will not restore my strength. Bring properly cooked meat."
+    full_health_dialogue: "Seraphim: I require nothing. I am at full strength."
     lost_distance: 50
     stuck_dialogue: "Seraphim: Hm. The path is blocked. I'll find a better route — give me a moment."
     non_shopkeeper_lost_dialogue: "Seraphim: You are no longer within reach. I shall resume my route."
@@ -691,6 +707,8 @@ merchants:
     follow_dialogue: "Edward: Show me the way. A smith never knows where the next great weapon begins."
     non_shopkeeper_unfollow_dialogue: "Edward: The road ends here for now. I've blades waiting to be forged."
     shopkeeper_unfollow_dialogue: "Edward: I'll remain here. Return when you're ready to arm yourself."
+    incorrect_food_item_dialogue: "Edward: Wrong. Cooked meat. That is what heals."
+    full_health_dialogue: "Edward: I'm fine."
     lost_distance: 50
     stuck_dialogue: "Edward: Hnh. Something's blocking the way. I'll force a better route."
     non_shopkeeper_lost_dialogue: "Edward: You're gone. The forge calls; I have work to return to."
@@ -735,6 +753,8 @@ merchants:
     follow_dialogue: "Rowena: All right, dear, lead the way. There is always work to be found."
     non_shopkeeper_unfollow_dialogue: "Rowena: I'll stop here, dear. The furnace won't tend itself."
     shopkeeper_unfollow_dialogue: "Rowena: I'll stay here, dear. Come back when you need armor or protection."
+    incorrect_food_item_dialogue: "Rowena: Oh dear, that won't help at all. Bring me cooked meat, dear."
+    full_health_dialogue: "Rowena: Oh, you're sweet to worry, dear, but I'm feeling perfectly well!"
     lost_distance: 50
     stuck_dialogue: "Rowena: Oh, dear, this way is rather blocked. Let me find a safer path."
     non_shopkeeper_lost_dialogue: "Rowena: Where have you gone, dear? I can't keep searching. Take care — I'll be on my way."
@@ -779,6 +799,8 @@ merchants:
     follow_dialogue: "Leo: Lead the way! I want to see what interesting mechanisms we might come across."
     non_shopkeeper_unfollow_dialogue: "Leo: I'll stop following here. I've circuits to calculate and gadgets to test."
     shopkeeper_unfollow_dialogue: "Leo: I'll wait here. Come back when you need redstone components."
+    incorrect_food_item_dialogue: "Leo: Input rejected. Valid healing input: cooked meat."
+    full_health_dialogue: "Leo: Health status: optimal. Healing unnecessary."
     lost_distance: 50
     stuck_dialogue: "Leo: Huh. Pathfinding error. Let's try a different route."
     non_shopkeeper_lost_dialogue: "Leo: Signal lost. You're outside my range, so I'm rerouting to my next destination."
@@ -823,6 +845,8 @@ merchants:
     follow_dialogue: "Garrick: So, where are we headed, friend? Lead the way."
     non_shopkeeper_unfollow_dialogue: "Garrick: Well, this is where we part ways. Thanks for the company, friend!"
     shopkeeper_unfollow_dialogue: "Garrick: All right, I'll stay put here. Come back when you need wood or a good tool."
+    incorrect_food_item_dialogue: "Garrick: That's not the ticket, friend. Bring me some cooked meat."
+    full_health_dialogue: "Garrick: All good, friend! Not a scratch on me."
     lost_distance: 50
     stuck_dialogue: "Garrick: Well, this path's not cooperating, friend. I'll find another way!"
     non_shopkeeper_lost_dialogue: "Garrick: Hey, friend, where'd you get to? I'll keep wandering — catch you later!"
@@ -866,6 +890,8 @@ merchants:
     follow_dialogue: "Luna: Of course, dear. Lead the way; perhaps we will find something useful for my brews."
     non_shopkeeper_unfollow_dialogue: "Luna: I'll stay here no longer. There are potions to prepare and herbs to tend."
     shopkeeper_unfollow_dialogue: "Luna: I'll remain here, dear. Come back when you need potions or brewing supplies."
+    incorrect_food_item_dialogue: "Luna: Oh, dear, that won't restore my strength. Cooked meat would help far more."
+    full_health_dialogue: "Luna: Oh, thank you... but I'm quite well already."
     lost_distance: 50
     stuck_dialogue: "Luna: Oh, dear... something is keeping me from passing. I'll find another way."
     non_shopkeeper_lost_dialogue: "Luna: Dear, you've drifted beyond my reach. I'll follow the quiet road onward."
@@ -910,6 +936,8 @@ merchants:
     follow_dialogue: "Ash: Move out. Keep your eyes open; you never know what the trail will bring."
     non_shopkeeper_unfollow_dialogue: "Ash: This is where we split. The trail calls, and I hunt alone from here."
     shopkeeper_unfollow_dialogue: "Ash: I'll hold this spot. Come back when you need supplies for the hunt."
+    incorrect_food_item_dialogue: "Ash: Wrong item. Cooked meat."
+    full_health_dialogue: "Ash: I'm fine."
     lost_distance: 50
     stuck_dialogue: "Ash: Blocked. Finding another way."
     non_shopkeeper_lost_dialogue: "Ash: Lost you. I'm moving on."
@@ -954,6 +982,8 @@ merchants:
     follow_dialogue: "Nox: Proceed. I shall follow, though the shadows rarely reveal where they lead."
     non_shopkeeper_unfollow_dialogue: "Nox: Go on without me. I must return to what waits beyond the veil."
     shopkeeper_unfollow_dialogue: "Nox: I will remain here. Return when you seek wares from the unknown."
+    incorrect_food_item_dialogue: "Nox: That cannot sustain me. Only cooked meat restores what the shadows take."
+    full_health_dialogue: "Nox: The shadows have taken nothing more. I am whole."
     lost_distance: 50
     stuck_dialogue: "Nox: Hm. The path is sealed... I shall seek another passage."
     non_shopkeeper_lost_dialogue: "Nox: Your presence fades beyond the veil. I return to the shadows."
@@ -998,6 +1028,8 @@ merchants:
     follow_dialogue: "Lyra: Wonderful! Lead the way. Every journey hides something worth discovering."
     non_shopkeeper_unfollow_dialogue: "Lyra: I'll wander on from here. There's always another horizon to chase."
     shopkeeper_unfollow_dialogue: "Lyra: I'll wait here for a spell. Come back when you're ready for another discovery."
+    incorrect_food_item_dialogue: "Lyra: Oh, that's not a meal! A little cooked meat is what a weary traveler needs."
+    full_health_dialogue: "Lyra: Haha, I'm already in tip-top shape! Let's keep wandering!"
     lost_distance: 50
     stuck_dialogue: "Lyra: Ah, a little detour! Every journey has one — I'll find my way around."
     non_shopkeeper_lost_dialogue: "Lyra: And my traveling companion has vanished! No matter; the road is calling me onward."
@@ -1042,6 +1074,8 @@ merchants:
     follow_dialogue: "Flora: Of course, dear. Let us wander a while; the forest always has something to share."
     non_shopkeeper_unfollow_dialogue: "Flora: I'll stay here and let the forest guide me from now on."
     shopkeeper_unfollow_dialogue: "Flora: I'll stay here, dear. Come back when you need something from the forest."
+    incorrect_food_item_dialogue: "Flora: Oh, that won't help, dear. I need cooked meat to recover."
+    full_health_dialogue: "Flora: That's so thoughtful, dear, but I'm feeling wonderfully healthy."
     lost_distance: 50
     stuck_dialogue: "Flora: Oh! These paths are a little tangled. I'll gently find my way through."
     non_shopkeeper_lost_dialogue: "Flora: I can't see you now. I'll wander on and see what flowers the road has to offer."
@@ -1086,6 +1120,8 @@ merchants:
     follow_dialogue: "Jasper: All right, mate! Lead on; maybe we will find somewhere with a good tune."
     non_shopkeeper_unfollow_dialogue: "Jasper: I'll stop here for now. I've records to find and melodies to chase."
     shopkeeper_unfollow_dialogue: "Jasper: I'll stay here, mate. Come back when you're ready to browse my collection."
+    incorrect_food_item_dialogue: "Jasper: Ah, mate, that's not the stuff. Bring me cooked meat and we'll be right."
+    full_health_dialogue: "Jasper: Nah, I'm right as rain, mate. All good!"
     lost_distance: 50
     stuck_dialogue: "Jasper: Ah, bit of a traffic jam, mate. I'll find another way through."
     non_shopkeeper_lost_dialogue: "Jasper: Hey, mate, you've wandered off. I'll roll on to the next stop — catch you around."
@@ -1130,6 +1166,8 @@ merchants:
     follow_dialogue: "Rufus: Right behind you, mate. Let us see if we can find something worth storing."
     non_shopkeeper_unfollow_dialogue: "Rufus: I'll stop here, mate. Need to get back to sorting my stock."
     shopkeeper_unfollow_dialogue: "Rufus: I'll stay put, mate. Come back when you need somewhere to stash your goods."
+    incorrect_food_item_dialogue: "Rufus: That won't cut it, mate. I need cooked meat, proper food."
+    full_health_dialogue: "Rufus: I'm right, mate. No need for that."
     lost_distance: 50
     stuck_dialogue: "Rufus: Aw, come on... something's in the way. I'll squeeze through somehow."
     non_shopkeeper_lost_dialogue: "Rufus: Mate? Where'd you go? Ah, never mind — I'll lug this stuff somewhere else."
