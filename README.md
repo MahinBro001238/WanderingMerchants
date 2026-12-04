@@ -70,6 +70,40 @@ The NPCs themselves are created and controlled through Citizens2. For the actual
 
   > ⚠️ **Use with caution.** Modifying the custom model data of an item may cause it to display a different texture. Only use this command if you know what you are doing.
 
+## **Events**
+
+You can configure commands to run when certain events occur. All commands are executed by the console after the event has completed. Set an event to `null` if you do not want any commands to run when it occurs other wise, add a list of commands under the event.
+
+| Event | Description |
+|---|---|
+| `on_spawn` | When a merchant spawns into a world |
+| `on_despawn` | When a merchant despawns due to its despawn timer |
+| `on_kill` | When a merchant is killed |
+| `on_click` | When a player clicks on a merchant NPC |
+| `on_convert_to_shopkeeper` | When a non-shopkeeper merchant becomes a shopkeeper |
+| `on_heal` | When a player heals a merchant |
+| `on_item_craft` | When a player crafts an item using a merchant's recipe |
+| `on_follow_start` | When a merchant begins following a player |
+| `on_follow_stop` | When a merchant stops following a player |
+
+### **Available Placeholders**
+
+| Placeholder | Description |
+|---|---|
+| `%npc_id%` | The merchant NPC's Citizens ID |
+| `%merchant_id%` | The merchant's ID |
+| `%merchant_name%` | The merchant NPC's display name |
+| `%merchant_variant%` | The merchant's current variant |
+| `%merchant_shop%` | The merchant's shop name |
+| `%merchant_x%`, `%merchant_y%`, `%merchant_z%` | The merchant's X, Y, and Z coordinates |
+| `%player%` | The player associated with the event |
+| `%player_x%`, `%player_y%`, `%player_z%` | The player's X, Y, and Z coordinates |
+| `%world%` | The world name |
+| `%old_health%` | The merchant's health before being healed (only for `on_heal`) |
+| `%new_health%` | The merchant's health after being healed (only for `on_heal`) |
+
+Read the default config file of the plugin for more information about the events and their placeholders.
+
 ## **Permissions**
 
 | Permission | Description | Who has it by default |
@@ -79,6 +113,17 @@ The NPCs themselves are created and controlled through Citizens2. For the actual
 ## **Multi-World Support**
 
 You can have multiple worlds in which merchants can spawn in. You can customize which merchants can spawn in which worlds and how frequently should merchants spawn in a world. You can also customize how rarely a merchant can spawn in a world. Nether and the end are not supproted, only overworld worlds are supported. Read the default config file of the plugin for more information.
+
+## **Feeding Mechanism**
+
+You can heal a merchant. To do so, click the health icon in its GUI while holding a food item in your main hand. THe available food items are:
+
+| Food | Health Restored |
+|---|---:|
+| Cooked Beef | 4 |
+| Cooked Porkchop | 4 |
+| Cooked Mutton | 3 |
+| Cooked Chicken | 3 |
 
 ## **Optional Plugins**
 - LuckPerms: https://modrinth.com/plugin/luckperms (you can use any permission manager plugin you like)
