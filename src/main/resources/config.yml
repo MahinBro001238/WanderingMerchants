@@ -1,5 +1,5 @@
 # =============================================
-# Wandering Merchants v1.2.1
+# Wandering Merchants v1.2.2
 # Made by MahinBro001238
 # Licensed under the Apache License 2.0
 # For support or questions, join my discord server:
@@ -7,7 +7,7 @@
 # =============================================
 
 #DO NOT CHANGE THIS VALUE
-config_version: 3.5
+config_version: 4
 
 # How often the plugin checks for merchants that should despawn, in seconds
 # Warning: If this value is too high, merchants may stay longer than the specified despawn time
@@ -23,9 +23,6 @@ merchant_despawn_check_frequency: 120
 # too fast. Try increasing the delay, it should fix the issue
 sellgui_permission_revoke_delay: 1
 
-# Allow players to craft the item of a merchant in a world in which the merchant is not enabled
-allow_item_crafting_without_merchant: false
-
 # Whether to suppress the death message in chat when a merchant is killed
 suppress_merchant_death_message: true
 
@@ -35,38 +32,45 @@ messages:
   # Supports MiniMessage formatting (e.g. "<bold>text</bold>", "<red>text</red>")
   no_permission: "<red>You don't have permission to use this command.</red>"
 
-  # Message sent to player when they try to craft a merchant item in a world where the merchant is not enabled
+  # The message sent to player when they try to craft a item in a world where they are not supposed to
   # Supports MiniMessage formatting
-  # If you don't want a message to be sent just set this field to null like
+  # If you don't want a message to be sent, just set it to 'null' like
   # item_crafting_not_allowed: null
   item_crafting_not_allowed: "<red>You cannot craft this item here.</red>"
 
 # Commands to run when certain events occur
 # These commands are executed as the console after the event has completed
 # Available placeholders:
-#   %npc_id%            - the merchant NPC's Citizens ID
-#   %merchant_id%       - the merchant's ID
-#   %merchant_name%     - the merchant NPC's display name
-#   %merchant_variant%  - the merchant's variant
-#   %merchant_shop%     - the merchant's shop name
-#   %merchant_x%        - the merchant's X coordinate
-#   %merchant_y%        - the merchant's Y coordinate
-#   %merchant_z%        - the merchant's Z coordinate
-#   %player%            - the player associated with the event
-#   %player_x%          - the player's X coordinate
-#   %player_y%          - the player's Y coordinate
-#   %player_z%          - the player's Z coordinate
-#   %world%             - the world name
-#   %old_health%   - the original health of the merchant before it got healed, exclusive to on_heal event
-#   %new_health%   - the new health of the merchant after it got healed, exclusive to on_heal event
-# If you don't want any commands to run for an event, set it to null like
-#
-# on_spawn: null
-#
-# Otherwise add your commands like
+#   %npc_id%            - The merchant NPC's Citizens ID
+#   %merchant_id%       - The merchant's ID
+#   %merchant_name%     - The merchant NPC's display name
+#   %merchant_variant%  - The merchant's variant
+#   %merchant_shop%     - The merchant's claimed shop name
+#   %merchant_x%        - The merchant's X coordinate
+#   %merchant_y%        - The merchant's Y coordinate
+#   %merchant_z%        - The merchant's Z coordinate
+#   %merchant_world%    - The name of the world in which the merchant is in
+#   %item_id%           - The ID of the item crafted, only available in the on_item_craft event
+#   %player%            - The player associated with the event
+#   %player_x%          - The player's X coordinate
+#   %player_y%          - The player's Y coordinate
+#   %player_z%          - The player's Z coordinate
+#   %player_world%      - The name of the world in which the player is in
+#   %claim_type%        - Whether the merchant was claimed using an item or money, only available in the on_claim event
+#   %claim_value%       - The item ID or amount of money used to claim the merchant, only available in the on_claim event
+#   %unfollow_reason%   - The reason the merchant stopped following, only available in the on_follow_stop event
+#                         The available reasons are:
+#                         i) manual: A player manually made a merchant stop following them
+#                         ii) lost: The merchant got lost while following the player
+#                         iii) merchant_death: The merchant died while following the player
+#                         iv) player_death: The player whom the merchant was following died
+#                         v) player_leave: The player left the server while the merchant was following them
+#   %old_health%        - The original health of the merchant before it got healed, only available in the on_heal event
+#   %new_health%        - The new health of the merchant after it got healed, only available in the on_heal event
+# If you don't want any commands to run for an event, just set it to 'null' otherwise add your commands like
 #
 # on_spawn:
-#   - "say %merchant_name% has appeared in %world%!"
+#   - "say %merchant_name% has appeared in %merchant_world%!"
 #   - "broadcast A merchant is here!"
 #
 events:
@@ -78,15 +82,15 @@ events:
   # Player related placeholders are not available for this event
   on_despawn: null
 
-  # When a merchant is killed
-  # Player related placeholders are not available if the merchant was not killed by a player
-  on_kill: null
+  # When a merchant dies
+  # Player related placeholders are not available if the merchant did not die to a player
+  on_death: null
 
   # When a player clicks on a merchant NPC
   on_click: null
 
-  # When a non-shopkeeper merchant becomes a shopkeeper
-  on_convert_to_shopkeeper: null
+  # When a merchant is claimed
+  on_claim: null
 
   # When a merchant is healed by a player
   on_heal: null
@@ -103,7 +107,7 @@ events:
 
 # A list of all worlds merchants can spawn in
 # Nether and the end are not supported, only overworld worlds are supported
-# If you don't want merchants to spawn in any world, just set worlds to null
+# If you don't want merchants to spawn in any world, just set it to 'null'
 worlds:
 
   # The name of the world (the name of the default world is 'world')
@@ -114,7 +118,7 @@ worlds:
     merchant_spawn_frequency: 600
 
     # List of all the merchants that can spawn in this world
-    # You must have atleast one merchant here
+    # You must have at least one merchant listed here
     merchants:
 
       # The ID of the merchant you defined in the merchants section below
@@ -122,7 +126,7 @@ worlds:
 
         # The chance of this merchant spawning
         # Must be greater than or equal to 0
-        # The sum of all enabled merchants defined for this world must be greater than 0
+        # The sum of all enabled merchants listed for this world must be greater than 0
         # The chance of this merchant spawning relative to other merchants in this world
         # Examples:
         # i) Two merchants with rarity 1 and 1 have an equal chance spawn (50/50).
@@ -130,8 +134,8 @@ worlds:
         rarity: 1
 
         # Determines the behaviour of this merchant
-        # true: everything will work as expected
-        # false: all NPCs of this merchant within this world will be despawn
+        # true: Everything will work as expected
+        # false: All NPCs of this merchant within this world will despawn
         # and the item of this merchant will no longer be craftable in this world
         enabled: true
 
@@ -193,44 +197,411 @@ worlds:
         rarity: 1
         enabled: true
 
-# A list of all the merchants in the plugin
-# You must have atleast one merchant defined here
-merchants:
-
-  # An ID (string) that is used by the plugin to identify this merchant
-  # Warning: The ID must unique between all merchants and must not contain any spaces
-  # If multiple merchants are using the same ID, only the merchant that is loaded last
-  # by the plugin will be assigned that ID, the other definations will be voided
+# The list of all the items defined in this plugin
+# If you don't want to add any items, just set it to 'null'
+items:
 
   # READ THIS CAREFULLY
 
-  # Warning: This value cannot be changed. Changing this value will cause
-  # unexpected behaviour for merchant NPCs with this ID
+  # An ID (string) that is used by the plugin to identify this item
+  # Warning: Changing this ID will cause all items with the previous ID to not be accepted by merchants
+  # Warning: The ID must be unique between all items and must not contain any spaces
+  # If multiple items are using the same ID, only the item that is loaded last
+  # by the plugin will be assigned that ID, the other definitions will be voided
+
+  sylphies_grimoire:
+
+    # The name of the item
+    # Supports MiniMessage formatting
+    name: Sylphie's Grimoire
+
+    # Add custom lore to the item
+    # Supports multi-line lore with MiniMessage formatting
+    # If you don't want to add lore, just set it to 'null'
+    lore:
+      - Hand this to Sylphie
+
+    # Add a custom model data to the item to apply a custom texture over it
+    # Warning: Make sure to use unique model data for each item
+    # otherwise the same texture may get applied to multiple items
+    # If you don't want to add a custom texture, just set it to 'null'
+    custom_model_data: sylphies_grimoire
+
+    # The crafting recipe of the item
+    # Warning: Make sure not to use an already existing recipe like a vanilla
+    # minecraft recipe or the recipe of another merchant item. Using duplicate
+    # recipes will cause only the recipe that is loaded last by the plugin to
+    # be registered, the rest will be voided
+    recipe:
+
+      # The actual shape of the recipe
+      shape:
+        - GBG
+        - BGB
+        - GBG
+
+      # The items used in the recipe
+      # Must be a valid material name
+      # Full list of materials: https://jd.papermc.io/paper/1.21.9/org/bukkit/Material.html
+      ingredients:
+        G: GLOWSTONE_DUST
+        B: BOOK
+
+    # The list of all the worlds this item can be crafted in
+    # If you don't want this item to be craftable in any world, just set it to 'null'
+    worlds:
+      - world
+      - world_nether
+      - world_the_end
+
+  # IMPORTANT NOTES
+  # Cosmetic changes to an item (name, lore, etc.) only apply to newly crafted versions of that item
+  # Already existing versions of that item will keep their old appearance, but it will still be accepted by the merchant
+  # As long as they have the same item ID
+
+  brunas_stonecutter:
+    name: Bruna's Stonecutter
+    lore:
+      - Hand this to Bruna
+    custom_model_data: brunas_stonecutter
+    recipe:
+      shape:
+        - SCS
+        - DTD
+        - SCS
+      ingredients:
+        S: STONE
+        C: COBBLESTONE
+        D: DEEPSLATE
+        T: STONECUTTER
+    worlds:
+      - world
+      - world_nether
+      - world_the_end
+  maras_trowel:
+    name: Mara's Trowel
+    lore:
+      - Hand this to Mara
+    custom_model_data: maras_trowel
+    recipe:
+      shape:
+        - DSD
+        - MXM
+        - DSD
+      ingredients:
+        D: DIRT
+        S: SAND
+        M: MUD
+        X: IRON_SHOVEL
+    worlds:
+      - world
+      - world_nether
+      - world_the_end
+  dorians_palette:
+    name: Dorian's Palette
+    lore:
+      - Hand this to Dorian
+    custom_model_data: dorians_palette
+    recipe:
+      shape:
+        - GTG
+        - DXD
+        - GTG
+      ingredients:
+        G: GLASS
+        T: TERRACOTTA
+        D: WHITE_DYE
+        X: CLAY_BALL
+    worlds:
+      - world
+      - world_nether
+      - world_the_end
+  marcuss_charm:
+    name: Marcus's Charm
+    lore:
+      - Hand this to Marcus
+    custom_model_data: marcuss_charm
+    recipe:
+      shape:
+        - GDG
+        - DAD
+        - GDG
+      ingredients:
+        G: GOLD_INGOT
+        D: DIAMOND
+        A: AMETHYST_SHARD
+    worlds:
+      - world
+      - world_nether
+      - world_the_end
+  edmunds_seed_pouch:
+    name: Edmund's Seed Pouch
+    lore:
+      - Hand this to Edmund
+    custom_model_data: edmunds_seed_pouch
+    recipe:
+      shape:
+        - WPW
+        - PBP
+        - WPW
+      ingredients:
+        W: WHEAT_SEEDS
+        P: PUMPKIN_SEEDS
+        B: BUNDLE
+    worlds:
+      - world
+      - world_nether
+      - world_the_end
+  gordans_butcher_knife:
+    name: Gordan's Butcher Knife
+    lore:
+      - Hand this to Gordan
+    custom_model_data: gordans_butcher_knife
+    recipe:
+      shape:
+        - SII
+        - SII
+        - "S  "
+      ingredients:
+        S: STICK
+        I: IRON_INGOT
+    worlds:
+      - world
+      - world_nether
+      - world_the_end
+  seraphims_anvil:
+    name: Seraphim's Anvil
+    lore:
+      - Hand this to Seraphim
+    custom_model_data: seraphims_anvil
+    recipe:
+      shape:
+        - BIB
+        - IAI
+        - BIB
+      ingredients:
+        B: IRON_BLOCK
+        I: IRON_INGOT
+        A: ANVIL
+    worlds:
+      - world
+      - world_nether
+      - world_the_end
+  edwards_smithing_table:
+    name: Edward's Smithing Table
+    lore:
+      - Hand this to Edward
+    custom_model_data: edwards_smithing_table
+    recipe:
+      shape:
+        - IBI
+        - BSB
+        - IBI
+      ingredients:
+        I: IRON_INGOT
+        B: IRON_BLOCK
+        S: SMITHING_TABLE
+    worlds:
+      - world
+      - world_nether
+      - world_the_end
+  rowenas_bellows:
+    name: Rowena's Bellows
+    lore:
+      - Hand this to Rowena
+    custom_model_data: rowenas_bellows
+    recipe:
+      shape:
+        - LIL
+        - IBI
+        - LIL
+      ingredients:
+        L: LEATHER
+        I: IRON_INGOT
+        B: BLAST_FURNACE
+    worlds:
+      - world
+      - world_nether
+      - world_the_end
+  leos_measuring_compass:
+    name: Leo's Measuring Compass
+    lore:
+      - Hand this to Leo
+    custom_model_data: leos_measuring_compass
+    recipe:
+      shape:
+        - RTR
+        - TCT
+        - RTR
+      ingredients:
+        R: REDSTONE
+        T: REDSTONE_TORCH
+        C: COMPASS
+    worlds:
+      - world
+      - world_nether
+      - world_the_end
+  garricks_hatchet:
+    name: Garrick's Hatchet
+    lore:
+      - Hand this to Garrick
+    custom_model_data: garricks_hatchet
+    recipe:
+      shape:
+        - III
+        - IAI
+        - III
+      ingredients:
+        I: IRON_INGOT
+        A: IRON_AXE
+    worlds:
+      - world
+      - world_nether
+      - world_the_end
+  lunas_brewing_stand:
+    name: Luna's Brewing Stand
+    lore:
+      - Hand this to Luna
+    custom_model_data: lunas_brewing_stand
+    recipe:
+      shape:
+        - BNB
+        - NSN
+        - BNB
+      ingredients:
+        B: BLAZE_POWDER
+        N: NETHER_WART
+        S: BREWING_STAND
+    worlds:
+      - world
+      - world_nether
+      - world_the_end
+  ashs_hunting_sword:
+    name: Ash's Hunting Sword
+    lore:
+      - Hand this to Ash
+    custom_model_data: ashs_hunting_sword
+    recipe:
+      shape:
+        - IBI
+        - BSB
+        - IBI
+      ingredients:
+        I: IRON_INGOT
+        B: BONE
+        S: IRON_SWORD
+    worlds:
+      - world
+      - world_nether
+      - world_the_end
+  noxs_harvester:
+    name: Nox's Harvester
+    lore:
+      - Hand this to Nox
+    custom_model_data: noxs_harvester
+    recipe:
+      shape:
+        - GNG
+        - NSN
+        - GNG
+      ingredients:
+        G: GHAST_TEAR
+        N: NETHERITE_INGOT
+        S: NETHER_STAR
+    worlds:
+      - world
+      - world_nether
+      - world_the_end
+  lyras_spyglass:
+    name: Lyra's Spyglass
+    lore:
+      - Hand this to Lyra
+    custom_model_data: lyras_spyglass
+    recipe:
+      shape:
+        - ACA
+        - CSC
+        - ACA
+      ingredients:
+        A: AMETHYST_SHARD
+        C: COPPER_INGOT
+        S: SPYGLASS
+    worlds:
+      - world
+      - world_nether
+      - world_the_end
+  floras_lavender:
+    name: Flora's Lavender
+    lore:
+      - Hand this to Flora
+    custom_model_data: floras_lavender
+    recipe:
+      shape:
+        - FIF
+        - IAI
+        - FIF
+      ingredients:
+        F: FEATHER
+        I: INK_SAC
+        A: ALLIUM
+    worlds:
+      - world
+      - world_nether
+      - world_the_end
+  jaspers_record_player:
+    name: Jasper's Record Player
+    lore:
+      - Hand this to Jasper
+    custom_model_data: jaspers_record_player
+    recipe:
+      shape:
+        - WDW
+        - DJD
+        - WDW
+      ingredients:
+        W: OAK_PLANKS
+        D: MUSIC_DISC_13
+        J: JUKEBOX
+    worlds:
+      - world
+      - world_nether
+      - world_the_end
+  rufuss_barrel:
+    name: Rufus's Barrel
+    lore:
+      - Hand this to Rufus
+    custom_model_data: rufuss_barrel
+    recipe:
+      shape:
+        - PSP
+        - SBS
+        - PSP
+      ingredients:
+        P: OAK_PLANKS
+        S: OAK_SLAB
+        B: BARREL
+    worlds:
+      - world
+      - world_nether
+      - world_the_end
+
+# The list of all the merchants in the plugin
+# You must have at least one merchant defined here
+merchants:
+
+  # READ THIS CAREFULLY
+  # An ID (string) that is used by the plugin to identify this merchant
+  # Warning: The ID must be unique between all merchants and must not contain any spaces
+  # If multiple merchants are using the same ID, only the merchant that is loaded last
+  # by the plugin will be assigned that ID, the other definitions will be voided
   sylphie:
 
     # The name of the merchant
     name: Sylphie
 
-    # The name of the shop of EconomyShopGUI that the merchant would open
-    # READ THIS CAREFULLY
-    # Note: A page that leads to shop and shop itself is not the same
-    # For example, using the default configuration of EconomyShopGUI as reference,
-    # the "Tools and Combat" page that leads to shops but the "Tools" page or "Weapons" page is a shop itself
-    # For example if the shop can be opened using "/shop enchanting <player name>" through the console (not in-game)
-    # then the value of this field will be "enchanting"
-    # Warning: The value of this field must be the exact same as the one used in the "/shop <shop> <player name>" command in the console (not in-game)
-    # Note: Before filling this field, try using "/shop <the shop name> <your in-game name>" through the console to check if it opens a shop or not
-    # If you want to see all the shops available in your server then you can do so by visualising the permissions of shops through LuckPerms
-    # Open a LuckPerms web editor using "/lp editor"
-    # Then in the permissions field type "economyshopgui.shop."
-    # And the web editor should bring up all the permissions of the available shops
-    # If it brings up "economyshopgui.shop.enchanting" then your shop name should be "enchanting"
-    # Note: "economyshopgui.shop.all" does not mean there is a shop named "all", it is just a permission that allows players to use all the shops
-    shop: enchanting
-
     # If you have found a skin and want to apply it to a merchant
     # Download that skin and generate the value and signature on mineskin.org and paste them here
-    # If you don't want a custom skin just set the values of skin_value and skin_signature to null
+    # If you don't want a custom skin, just set it to 'null'
     # Warning: Make sure to use quotes around skin_value and skin_signature as they contain
     # Special characters that would break the YAML parser without them
     skin_value: "ewogICJ0aW1lc3RhbXAiIDogMTc3OTYwNzg4ODU1MSwKICAicHJvZmlsZUlkIiA6ICJmMTBmYjBlNTkxOTE0YmZhYjIzMDU1NGFlMTc2ZWFlMyIsCiAgInByb2ZpbGVOYW1lIiA6ICJNeHN0aWNEYXZlIiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlL2FmMThjZGRlY2ZlZWY5NTRmOWQ2NWJhNmU2ZjRmZThiYTNiNDEwNTVhOTlhODE5NDg2Y2Q4NTY5ZGIzY2JhMjciCiAgICB9CiAgfQp9"
@@ -238,48 +609,8 @@ merchants:
 
     # The message sent to a player when this merchant spawns near them
     # Supports MiniMessage formatting
-    # If you don't want such message just set spawn_text to null
+    # If you don't want such message, just set it to 'null'
     spawn_text: <gray><italic>Hm... the air feels thick with magic nearby</italic></gray>
-
-    # The message the merchant says to a player when interacted with
-    # Supports MiniMessage formatting
-    interaction_dialogue: "Sylphie: I am Sylphie, keeper of enchanted knowledge. Return my grimoire to me, and I shall weave enchantments for those who are worthy enough to wield them"
-
-    # The message the merchant says when the player returns the correct item
-    correct_item_dialogue: "Sylphie: My grimoire returns to me. You have done well; its enchanted knowledge shall serve us both."
-
-    # The message the merchant says when the player brings the incorrect item
-    incorrect_item_dialogue: "Sylphie: No, this is not what I requested. Bring me the correct item, please."
-
-    # The message the merchant says to the player when it starts following the player
-    follow_dialogue: "Sylphie: Very well, seeker. Lead on; the world is full of secrets waiting to be uncovered."
-
-    # The message the non-shopkeeper varaint of the merchant says to a player when it stops following the player
-    non_shopkeeper_unfollow_dialogue: "Sylphie: Our paths part here. I must return to my studies and hidden workings."
-
-    # The message the shopkeeper varaint of the merchant says to a player when it stops following the player
-    shopkeeper_unfollow_dialogue: "Sylphie: I shall remain here. Return when you seek enchanted knowledge."
-
-    # The message the merchant says when the player tries to heal them with the wrong food item
-    incorrect_food_item_dialogue: "Sylphie: That is not suitable sustenance for one who channels arcane forces. Bring me properly cooked meat."
-
-    # The message the merchant says when the player tries to heal them but they are already at full health
-    full_health_dialogue: "Sylphie: My arcane reserves are fully restored. Your offering is appreciated, but unnecessary."
-
-    # When the merchant gets stuck while following a player, if the player is beyond this distance (in blocks)
-    # the merchant gives up and considers the player lost
-    # If the player is within this distance, the merchant keeps retrying
-    lost_distance: 50
-
-    # The message the merchant says when it gets stuck while following the player but the player is still within lost range
-    stuck_dialogue: "Sylphie: Hold on, I'm having trouble getting through!"
-
-    # The message the non-shopkeeper variant of the merchant says when it loses the player (player is too far to follow)
-    non_shopkeeper_lost_dialogue: "Sylphie: Hey, where did you go? I can't reach you... I'll be on my way then."
-
-    # The message the shopkeeper variant of the merchant says when it loses the player (player is too far to follow)
-    shopkeeper_lost_dialogue: "Sylphie: Hey, where did you go? Come find me, I'll wait right here!"
-
 
     # Whether the merchant should initially glow when it spawns
     glow: true
@@ -290,913 +621,2660 @@ merchants:
     # Time (in seconds) before the merchant despawns if it has not been turned into a shopkeeper
     # By default, the merchant despawns after 10 minutes
     despawn_time: 600
+    # How the merchant can be claimed
+    # Supported values: item, money
+    # item: The player must provide the item(s) listed under 'items'
+    # money: The player must pay the amount specified by 'claim_cost'
+    claim_type: item
 
-    # The item that must be given to a merchant to turn it into a shopkeeper
-    item:
+    # The list of all the items that the merchant accepts in order to claim it
+    # If claim_type is 'item', you must have atleast one item listed here other wise you can set items to 'null'
+    items:
+      - sylphies_grimoire
 
-      # An ID (string) that is used by the plugin to identify this item
-      # Warning: Changing this ID will cause all items with the previous ID to not be accepted by the merchant
-      # Warning: You must use a unique ID for all id fields
-      id: sylphies_grimoire
+    # The cost to claim the merchant if the merchant has claim_type set to 'money'
+    # Note: Claim cost have deicmals
+    claim_cost: 3150
 
-      # The name of the item
-      # Supports MiniMessage formatting
-      name: Sylphie's Grimoire
+    # Configuration for the merchant while it is unclaimed
+    unclaimed:
 
-      # Add custom lore to the item
-      # Supports multi-line lore with MiniMessage formatting
-      # If you don't want to add lore, just set lore to be null
-      lore:
-        - Hand this to Sylphie
+      # When the merchant gets stuck while following a player, if the player is beyond this distance (in blocks)
+      # the merchant gives up and considers the player lost
+      # If the player is within this distance, the merchant keeps retrying
+      lost_distance: 50
 
-      # Add a custom model data to the item to apply a custom texture over it
-      # Warning: Make sure to use unique model data for each item
-      # otherwise the same texture may get applied to multiple items
-      # If you don't want to add a custom texture just set custom_model_data to be null
-      custom_model_data: sylphies_grimoire
+      # Note: All dialogues support MiniMessage formatting
 
-      # The crafting recipe of the item
-      # Warning: Make sure not to use a already existing recipe like a vanilla
-      # minecraft recipe or the recipe of another merchant item. Using duplicate
-      # recipes will cause only the recipe that is loaded last by the plugin to
-      # be registered, the rest will be voided
-      recipe:
+      # The message the merchant says to a player when interacted with
+      interaction_dialogue: "Sylphie: I am Sylphie, keeper of enchanted knowledge. Return my grimoire to me, and I shall weave enchantments for those who are worthy enough to wield them"
 
-        # The actual shape of the recipe
-        shape:
-          - GBG
-          - BGB
-          - GBG
+      # The message the merchant says when the player claims the merchant with an item
+      item_claim_dialogue: "Sylphie: My grimoire returns to me. You have done well; its enchanted knowledge shall serve us both."
 
-        # The items used in the recipe
-        # Must be a valid material name
-        # Full list of materials: https://jd.papermc.io/paper/1.21.9/org/bukkit/Material.html
-        ingredients:
-          G: GLOWSTONE_DUST
-          B: BOOK
+      # The message the merchant says when the player brings the incorrect item
+      incorrect_item_dialogue: "Sylphie: No, this is not what I requested. Bring me the correct item, please."
 
-    # The item in the merchant's GUI which upon clicking leads to the actual shop
-    shop_icon:
+      # The message the merchant says when the player claims the merchant with money
+      money_claim_dialogue: "Sylphie: Payment accepted. I am yours to call upon, seeker."
 
-      # The material of the item
-      # Must be a valid material name
-      material: ENCHANTED_BOOK
+      # The message the merchant says when the player doesn't have enough money to claim the merchant
+      insufficient_money_dialogue: "Sylphie: You do not have enough to secure my services. Return when you have more money."
 
-      # The name of the item
-      # Supports MiniMessage formatting
-      name: Enchanted books
+      # The message the merchant says to the player when it starts following the player
+      follow_dialogue: "Sylphie: Very well, seeker. Lead on; the world is full of secrets waiting to be uncovered."
 
-      # Lore of the item
-      lore:
-        - Buy enchanted books
+      # The message the merchant says to a player when it stops following the player
+      unfollow_dialogue: "Sylphie: Our paths part here. I must return to my studies and hidden workings."
 
-    # The item in the merchant's GUI which upon clicking leads to the SellGUI
-    sellgui_icon:
+      # The message the merchant says when it gets stuck while following the player but the player is still within lost range
+      stuck_dialogue: "Sylphie: Hold on, I'm having trouble getting through!"
 
-      # The material of the item
-      # Must be a valid material name
-      material: ENCHANTED_BOOK
+      # The message the merchant says when it loses the player (player is too far to follow)
+      lost_dialogue: "Sylphie: Hey, where did you go? I can't reach you... I'll be on my way then."
 
-      # The name of the item
-      # Supports MiniMessage formatting
-      name: Sell items
+      # The message the merchant says when the player heals the merchant
+      heal_dialogue: "Sylphie: Mm. The sustenance is acceptable. My arcane focus sharpens."
 
-      # Lore of the item
-      lore:
-        - Sell enchanting related items in one go
+      # The message the merchant says when the player tries to heal them with the wrong food item
+      incorrect_food_item_dialogue: "Sylphie: That is not suitable sustenance for one who channels arcane forces. Bring me properly cooked meat."
+
+      # The message the merchant says when the player tries to heal them but they are already at full health
+      full_health_dialogue: "Sylphie: My arcane reserves are fully restored. Your offering is appreciated, but unnecessary."
+
+      # The message the merchant says when the player tries to heal with the wrong item and they are already at full health
+      incorrect_food_item_when_full_health_dialogue: "Sylphie: I am already at full strength, and that is not even proper food. Please, keep it."
+
+      # READ THIS CAREFULLY
+      # The shop the merchant opens while unclaimed
+      # If you don't want the merchant to have a shop while unclaimed, just set it to 'null'
+      # Note: A page that leads to shop and shop itself is not the same
+      # For example, using the default configuration of EconomyShopGUI as reference,
+      # the "Tools and Combat" page that leads to shops but the "Tools" page or "Weapons" page is a shop itself
+      # For example if the shop can be opened using "/shop enchanting <player name>" through the console (not in-game)
+      # then the value of this field will be 'enchanting'
+      # Warning: The value of this field must be the exact same as the one used in the "/shop <shop> <player name>" command in the console (not in-game)
+      # Note: Before filling this field, try using "/shop <the shop name> <your in-game name>" through the console to check if it opens a shop or not
+      # If you want to see all the shops available in your server then you can do so by visualising the permissions of shops through LuckPerms
+      # Open a LuckPerms web editor using "/lp editor"
+      # Then in the permissions field type "economyshopgui.shop."
+      # And the web editor should bring up all the permissions of the available shops
+      # If it brings up "economyshopgui.shop.enchanting" then your shop name should be 'enchanting'
+      # Note: "economyshopgui.shop.all" does not mean there is a shop named "all", it is just a permission that allows players to use all the shops
+      shop: enchanting
+
+      # The item in the merchant's interaction menu that represents the button through which the merchant talks to the player
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Sylphie
+        custom_model_data: null
+
+      # The item in the merchant's interaction menu that represents the button through which a player can access the shop
+      # Warning: If you don't want a shop while a merchant is unclaimed, set this field to 'null' and make sure
+      # not to use shop_icon in the interaction_menu
+      shop_icon:
+        material: ENCHANTED_BOOK
+        name: Enchanted books
+        lore:
+          - Buy enchanted books
+        custom_model_data: null
+
+      # The item in the merchant's interaction menu that represents the button through which a player can access the SellGUI
+      # Warning: If you don't want a shop while a merchant is unclaimed, just set this field to 'null' and make sure
+      # not to use sellgui_icon in the interaction_menu
+      sellgui_icon:
+        material: ENCHANTED_BOOK
+        name: Sell items
+        lore:
+          - Sell enchanting related items in one go
+        custom_model_data: null
+
+      # The item in the merchant's interaction menu which represents the button through which the merchant will accept its items
+      # only when claim_type is set to 'item'
+      # If a merchant has claim_type set to 'money', then money_icon will be used instead of item_icon
+      # In that case, just set item_icon to 'null'
+      item_icon:
+        material: ENCHANTED_BOOK
+        name: Sylphie's Grimoire
+        lore:
+          - Left click to give Sylphie's Grimoire to Sylphie
+          - Right click to view Sylphie's Grimoire recipe
+        custom_model_data: sylphies_grimoire
+
+      # The item in the merchant's interaction menu which represents the button through which the merchant can be claimed through money
+      # only when claim_type is set to 'money'
+      # If a merchant has claim_type set to 'item', then item_icon will be used instead of money_icon
+      # In that case, just set money_icon to 'null'
+      money_icon:
+        material: GOLD_INGOT
+        name: Claim with money
+        lore:
+          - Claim Sylphie with <green>$3150</green>
+        custom_model_data: null
+
+      # Note: Both item_icon and money_icon cannot be used in the interaction menu at the same time
+      # Only one of them will be used depending on the claim_type
+
+      # The item in the merchant's interaction menu that represents the button through which the merchant can be made to follow a player
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Sylphie follow you
+        custom_model_data: null
+
+      # The item in the merchant's interaction menu that is used to show that the merchant is already following someone else
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Sylphie is currently following %player%
+        custom_model_data: null
+
+      # The item in the merchant's interaction menu that represents the button through which the merchant can be made to stop following a player
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Sylphie stop following you
+        custom_model_data: null
+
+      # Note: Between follow_icon, already_following_icon and unfollow_icon, only one of them will be used in the interaction menu
+      # depending on the current state of the merchant and the player opening the interaction menu
+
+      # The slots of the merchant's unclaimed interaction menu GUI
+      # Supported values: interaction_icon, shop_icon, sellgui_icon, claim_action, follow_state
+      # shop_icon, sellgui_icon: To use either of these icons, the shop field cannot be 'null'
+      # claim_action: At whichever slot this is used in, item_icon or money_icon will replace it based on the claim_type
+      # follow_state: At whichever slot this is used in, follow_icon or already_following_icon or unfollow_icon
+      # will replace it depending on the current state of the merchant and the player opening the interaction menu
+      # You can use the same icon multiple times or choose not to use it, however there must be at least one claim_action in the interaction menu
+      interaction_menu:
+        20: interaction_icon
+        22: claim_action
+        24: follow_state
+
+    # Configuration for the merchant after it has been claimed
+    claimed:
+
+      lost_distance: 50
+
+      interaction_dialogue: "Sylphie: Ah, seeker. You return. The enchantments await — browse as you will."
+      follow_dialogue: "Sylphie: Very well, seeker. Lead on; the world is full of secrets waiting to be uncovered."
+      unfollow_dialogue: "Sylphie: I shall remain here. Return when you seek enchanted knowledge."
+      stuck_dialogue: "Sylphie: Hold on, I'm having trouble getting through!"
+      lost_dialogue: "Sylphie: Hey, where did you go? Come find me, I'll wait right here!"
+      heal_dialogue: "Sylphie: Mm. The sustenance is acceptable. My arcane focus sharpens."
+      incorrect_food_item_dialogue: "Sylphie: That is not suitable sustenance for one who channels arcane forces. Bring me properly cooked meat."
+      full_health_dialogue: "Sylphie: My arcane reserves are fully restored. Your offering is appreciated, but unnecessary."
+      incorrect_food_item_when_full_health_dialogue: "Sylphie: I am already at full strength, and that is not even proper food. Please, keep it."
+
+      # Warning: shop cannot be 'null' here
+      shop: enchanting
+
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Sylphie
+        custom_model_data: null
+
+      shop_icon:
+        material: ENCHANTED_BOOK
+        name: Enchanted books
+        lore:
+          - Buy enchanted books
+        custom_model_data: null
+
+      sellgui_icon:
+        material: ENCHANTED_BOOK
+        name: Sell items
+        lore:
+          - Sell enchanting related items in one go
+        custom_model_data: null
+
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Sylphie follow you
+        custom_model_data: null
+
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Sylphie is currently following %player%
+        custom_model_data: null
+
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Sylphie stop following you
+        custom_model_data: null
+
+      # You can use the same icon multiple times or choose not to use it, however there must be at least one shop_icon in the interaction menu
+      interaction_menu:
+        19: interaction_icon
+        21: shop_icon
+        23: sellgui_icon
+        25: follow_state
 
   # IMPORTANT NOTES
-  # Cosmetic changes to an merchant item (name, lore, etc.) only apply to newly crafted versions of that merchant item
-  # The old items of that merchant item will keep their old appearance, but it will still be accepted by the merchant
-  # As long as they have the same ID
   # Cosmetic changes to a merchant (name, dialogue, skin, etc.) apply to all existing NPCs of that merchant not just new NPCs of that merchant
 
   bruna:
     name: Bruna
-    shop: stone
     skin_value: "ewogICJ0aW1lc3RhbXAiIDogMTc3NzQ1NzIwMjIyNSwKICAicHJvZmlsZUlkIiA6ICJiYzRlZGZiNWYzNmM0OGE3YWM5ZjFhMzlkYzIzZjRmOCIsCiAgInByb2ZpbGVOYW1lIiA6ICI4YWNhNjgwYjIyNDYxMzQwIiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlLzUxZTg1MzdhZTA2Yzg5NzZhMDY5YjdkMzhjZmUxY2E4MjE3ZTE4OTlkYmY0MzA5YmU4NjkyNDc1ZDZmOTk3OTAiLAogICAgICAibWV0YWRhdGEiIDogewogICAgICAgICJtb2RlbCIgOiAic2xpbSIKICAgICAgfQogICAgfQogIH0KfQ=="
     skin_signature: "Hv10YBMSjmoouu/FMB8hcO2rYTs7cTccSYYq3FgcfeJ77D86ZiUnlwj+uB7a0xYVuIsRaDNapu0Fd/51xCILUoZsLcQZpprN1uwul0lrSSmc3pOKkQGY81NY8DInhVrEb7E5PHpb9KtTY95g3SgJRIbfjs7OWwr6gw9mGFBEZbdUX62FxjmCPa2+x2mTj5O27KAWWYQgVg+fKgMGc62KAaaeXYs11QWkzi11dA6eFZU5WIMB2SNkEw0MzRlVvEQc61pg8KzJOSSVgGXzhwT8rhmqx13AchcRP/q7llOaXt0QcYW2Ft7wCulEk6hhKFf+EKJ5I8rFWPbYRyjPBT6jv0V66wEvLp3/Am3W7yXLQD8yYMSwMxM9XlEC5E2FBqAKi+bxpc+9aBYTeLs3M9zD5ixsZ26zPT5N6hfDlVrNNdTYerjp7L6soLQ5knw0/mWeD2BkmEQpiDYwVzCXYSlsybjiS6knZZmKk0nXMAFPytSiF+Jty5TNu7vYzeiKW6eYSf2+SkWArrLhUsK9zoWDBDTbabQf+y7/4wKlubvBXeXdc5F89zCEnjfkDkIr33cyc38YHcUCSUTVBTCUxZyCefjXQ6jm+lLZCJFqnksDHjHnuWn0UN8E1vuqAh5ATm8f6ZRVbDPpzwZ28Ahbim1wGjearKGrpvl0UJF3GLnicqA="
     spawn_text: <gray><italic>Hm... I hear chisels tapping against stone nearby</italic></gray>
-    interaction_dialogue: "Bruna: I am Bruna. I work stone into something usable. Bring back my stonecutter, and I will supply you with everything carved from the earth"
-    correct_item_dialogue: "Bruna: Excellent work. This stonecutter will turn rough stone into fine craft. You have my thanks."
-    incorrect_item_dialogue: "Bruna: That won't do. Please bring me the item I asked for."
-    follow_dialogue: "Bruna: All right, I will come along. Just point me toward the work."
-    non_shopkeeper_unfollow_dialogue: "Bruna: That's far enough for now. I'll carry on from here."
-    shopkeeper_unfollow_dialogue: "Bruna: Right, I'll wait here. Come by when you need stone or something carved."
-    incorrect_food_item_dialogue: "Bruna: That's no good for healing. Bring me cooked meat."
-    full_health_dialogue: "Bruna: I'm fine. Save it for when I actually need it."
-    lost_distance: 50
-    stuck_dialogue: "Bruna: Hold on, this path's tighter than it looks. I'll find a way through."
-    non_shopkeeper_lost_dialogue: "Bruna: Can't see you anymore. I've got stone to move, so I'll be heading out."
-    shopkeeper_lost_dialogue: "Bruna: Lost sight of you. Come find me when you're ready; I'll stay here."
     glow: true
     spawn_radius: 100
     despawn_time: 600
-    item:
-      id: brunas_stonecutter
-      name: Bruna's Stonecutter
-      lore:
-        - Hand this to Bruna
-      custom_model_data: brunas_stonecutter
-      recipe:
-        shape:
-          - SCS
-          - DTD
-          - SCS
-        ingredients:
-          S: STONE
-          C: COBBLESTONE
-          D: DEEPSLATE
-          T: STONECUTTER
-    shop_icon:
-      material: STONE
-      name: Buy stone
-      lore:
-        - Buy stone related items
-    sellgui_icon:
-      material: STONECUTTER
-      name: Sell items
-      lore:
-        - Sell stone items in one go
+    claim_type: item
+    items:
+      - brunas_stonecutter
+    claim_cost: 2150
+    unclaimed:
+      lost_distance: 50
+      interaction_dialogue: "Bruna: I am Bruna. I work stone into something usable. Bring back my stonecutter, and I will supply you with everything carved from the earth"
+      item_claim_dialogue: "Bruna: That's my stonecutter. Good — now I can get back to shaping stone properly. You have my thanks."
+      incorrect_item_dialogue: "Bruna: That won't do. Please bring me the item I asked for."
+      money_claim_dialogue: "Bruna: Full payment, and no haggling. Good. We have a deal — I'll make sure the work is worth every bit of it."
+      insufficient_money_dialogue: "Bruna: You're short. I won't start a job on half a payment. Bring the full amount and we'll talk."
+      follow_dialogue: "Bruna: All right, I will come along. Just point me toward the work."
+      unfollow_dialogue: "Bruna: That's far enough for now. I'll carry on from here."
+      stuck_dialogue: "Bruna: Hold on, this path's tighter than it looks. I'll find a way through."
+      lost_dialogue: "Bruna: Can't see you anymore. I've got stone to move, so I'll be heading out."
+      heal_dialogue: "Bruna: That'll put some strength back in me. Thanks — there's still plenty of stone to work."
+      incorrect_food_item_dialogue: "Bruna: That's no good for healing. Bring me cooked meat."
+      full_health_dialogue: "Bruna: I'm fine. Save it for when I actually need it."
+      incorrect_food_item_when_full_health_dialogue: "Bruna: I'm already in good shape, and that won't make a proper meal anyway. Save it."
+      shop: stone
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Bruna
+        custom_model_data: null
+      shop_icon:
+        material: STONE
+        name: Buy stone
+        lore:
+          - Buy stone related items
+        custom_model_data: null
+      sellgui_icon:
+        material: STONECUTTER
+        name: Sell items
+        lore:
+          - Sell stone items in one go
+        custom_model_data: null
+      item_icon:
+        material: ENCHANTED_BOOK
+        name: Bruna's Stonecutter
+        lore:
+          - Left click to give Bruna's Stonecutter to Bruna
+          - Right click to view Bruna's Stonecutter recipe
+        custom_model_data: brunas_stonecutter
+      money_icon:
+        material: GOLD_INGOT
+        name: Claim with money
+        lore:
+          - Claim Bruna with <green>$2150</green>
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Bruna follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Bruna is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Bruna stop following you
+        custom_model_data: null
+      interaction_menu:
+        20: interaction_icon
+        22: claim_action
+        24: follow_state
+    claimed:
+      lost_distance: 50
+      interaction_dialogue: "Back again? Good. I trust the stonework has served you well. What needs building today?"
+      follow_dialogue: "Bruna: All right, I will come along. Just point me toward the work."
+      unfollow_dialogue: "Bruna: Right, I'll wait here. Come by when you need stone or something carved."
+      stuck_dialogue: "Bruna: Hold on, this path's tighter than it looks. I'll find a way through."
+      lost_dialogue: "Bruna: Lost sight of you. Come find me when you're ready; I'll stay here."
+      heal_dialogue: "Bruna: That'll put some strength back in me. Thanks — there's still plenty of stone to work."
+      incorrect_food_item_dialogue: "Bruna: That's no good for healing. Bring me cooked meat."
+      full_health_dialogue: "Bruna: I'm fine. Save it for when I actually need it."
+      incorrect_food_item_when_full_health_dialogue: "Bruna: I'm already well enough, and that isn't proper food. Keep it for later."
+      shop: stone
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Bruna
+        custom_model_data: null
+      shop_icon:
+        material: STONE
+        name: Buy stone
+        lore:
+          - Buy stone related items
+        custom_model_data: null
+      sellgui_icon:
+        material: STONECUTTER
+        name: Sell items
+        lore:
+          - Sell stone items in one go
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Bruna follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Bruna is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Bruna stop following you
+        custom_model_data: null
+      interaction_menu:
+        19: interaction_icon
+        21: shop_icon
+        23: sellgui_icon
+        25: follow_state
   mara:
     name: Mara
-    shop: natural
     skin_value: "ewogICJ0aW1lc3RhbXAiIDogMTc4NzA3NjY5NDkxNiwKICAicHJvZmlsZUlkIiA6ICI0YmEzMzMxNjA0YjU0NzgwYmQ0MzBkMTc5NjI4Yjk0YSIsCiAgInByb2ZpbGVOYW1lIiA6ICJ1bnNwZW5kaW5nIiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlLzFiNjU0NGFhMWI5MjkyM2M1N2IzMWYxYmZjMTZhOGNiNjg2NjVjYTMwMTUxZWY3NzE3YjBiN2I2MjQzM2NlMjkiLAogICAgICAibWV0YWRhdGEiIDogewogICAgICAgICJtb2RlbCIgOiAic2xpbSIKICAgICAgfQogICAgfQogIH0KfQ=="
     skin_signature: "XEDs9WFvK3tOEsjBKQAyqub+8bb0jyssaKyceFkDzIW+jBtGN+Ump7iv0FnbfLERUa3t3uRjdgNLHHv8Gr8EYAPlYaBDFkBLJ4u0O+mrIHtEpP546UcU36qmgDlx1SPESm36wb4fqNmC/58Lwx2tjmqfCqgGKEdftHq7MfOOaawZAqn0B6TWFAQnFmcIfxEw41arhzPB5Yt5QZ/TLj2EDqETEGY6Na1vT6ARDaKvSe72MemYP6J+ZRJHglNwHXEUA1E+x2JiUP6V3ad9RNimzFRazc9o8/C7hfLT2xG9eHN5q1zFscpzg0fgK735bEejfrFpHonyUVrlPtJX50CpZ0cJAPWyZIAy7usZh+cJ5JUco83i48b36npXTvFK3+OorWU6YBEgTiG+ln/iapuCcJyMTfYxI3onbTRX3RmkoOVilcLonrtOvdP4B5YSoDWbNc2uMWFe4BkKEAfyayaCyhdkkqxA5xYO5juvzNxNXEiiFIFedvjmZ+JjaozvOqlpb+pCC4k5+28daKnKqtSSJ0qqufMW98RWFtcexy6KPqCutuAlDZj3Q5hEHObKNR6Jq7wCrbnnPCppedRbfWcvoD4skYRYPfRD094O9o2sv0SwHzFrMBCE/leRZsXzCrQCSpGrXFTZJkW2BuWXMSb81yj7/4hwxWAmcHz3z5tXryU="
     spawn_text: <gray><italic>Hm... I can hear someone digging nearby</italic></gray>
-    interaction_dialogue: "Mara: You can't collect what you can't dig. Someone walked off with my trowel and now I'm useless. Craft me a new one and I'll sell you everything I've gathered dirt, sand, ice, netherrack, all of it"
-    correct_item_dialogue: "Mara: That's the tool! Now I can get back to digging up the world's hidden treasures."
-    incorrect_item_dialogue: "Mara: Hmm, no. That is not what I need. Could you try again?"
-    follow_dialogue: "Mara: Let us get moving! There is a whole world waiting to be dug up."
-    non_shopkeeper_unfollow_dialogue: "Mara: I'll take it from here. There's plenty more ground to cover."
-    shopkeeper_unfollow_dialogue: "Mara: I'll set up here, then. Come back when you need natural blocks or supplies."
-    incorrect_food_item_dialogue: "Mara: Nope, that won't fill me up! Bring me some cooked meat!"
-    full_health_dialogue: "Mara: Aww, thanks! But I'm totally full up already!"
-    lost_distance: 50
-    stuck_dialogue: "Mara: Whoa, bit of a blockage! Just let me dig my way around!"
-    non_shopkeeper_lost_dialogue: "Mara: Hey! Where'd you wander off to? No use waiting around — I've got more ground to cover!"
-    shopkeeper_lost_dialogue: "Mara: Hey, where'd you go?! I'll be right here — come back when you can, I've got stuff to sort!"
     glow: true
     spawn_radius: 100
     despawn_time: 600
-    item:
-      id: maras_trowel
-      name: Mara's Trowel
-      lore:
-        - Hand this to Mara
-      custom_model_data: maras_trowel
-      recipe:
-        shape:
-          - DSD
-          - MXM
-          - DSD
-        ingredients:
-          D: DIRT
-          S: SAND
-          M: MUD
-          X: IRON_SHOVEL
-    shop_icon:
-      material: DIRT
-      name: Buy natural blocks
-      lore:
-        - Buy natural blocks from all biomes
-    sellgui_icon:
-      material: SAND
-      name: Sell items
-      lore:
-        - Sell natural blocks in one go
+    claim_type: item
+    items:
+      - maras_trowel
+    claim_cost: 2300
+    unclaimed:
+      lost_distance: 50
+      interaction_dialogue: "Mara: You can't collect what you can't dig. Someone walked off with my trowel and now I'm useless. Craft me a new one and I'll sell you everything I've gathered dirt, sand, ice, netherrack, all of it"
+      item_claim_dialogue: "Mara: Yes! My trowel! Oh, I have missed you so much. Right, let us get digging — there is treasure everywhere!"
+      incorrect_item_dialogue: "Mara: Hmm, no. That is not what I need. Could you try again?"
+      money_claim_dialogue: "Mara: Oh, payment! Brilliant! I am all yours — come on, let us go find something amazing!"
+      insufficient_money_dialogue: "Mara: Ohh, so close! You are a little short. Come back when you have got enough and we will get moving!"
+      follow_dialogue: "Mara: Let us get moving! There is a whole world waiting to be dug up."
+      unfollow_dialogue: "Mara: I'll take it from here. There's plenty more ground to cover."
+      stuck_dialogue: "Mara: Whoa, bit of a blockage! Just let me dig my way around!"
+      lost_dialogue: "Mara: Hey! Where'd you wander off to? No use waiting around — I've got more ground to cover!"
+      heal_dialogue: "Mara: Ooh, food! Thank you! Now I have got the energy to dig all day!"
+      incorrect_food_item_dialogue: "Mara: Nope, that won't fill me up! Bring me some cooked meat!"
+      full_health_dialogue: "Mara: Aww, thanks! But I'm totally full up already!"
+      incorrect_food_item_when_full_health_dialogue: "Mara: I am already feeling great, and that is not even proper food! Save it for something useful!"
+      shop: natural
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Mara
+        custom_model_data: null
+      shop_icon:
+        material: DIRT
+        name: Buy natural blocks
+        lore:
+          - Buy natural blocks from all biomes
+        custom_model_data: null
+      sellgui_icon:
+        material: SAND
+        name: Sell items
+        lore:
+          - Sell natural blocks in one go
+        custom_model_data: null
+      item_icon:
+        material: ENCHANTED_BOOK
+        name: Mara's Trowel
+        lore:
+          - Left click to give Mara's Trowel to Mara
+          - Right click to view Mara's Trowel recipe
+        custom_model_data: maras_trowel
+      money_icon:
+        material: GOLD_INGOT
+        name: Claim with money
+        lore:
+          - Claim Mara with <green>$2300</green>
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Mara follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Mara is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Mara stop following you
+        custom_model_data: null
+      interaction_menu:
+        20: interaction_icon
+        22: claim_action
+        24: follow_state
+    claimed:
+      lost_distance: 50
+      interaction_dialogue: "Good timing. Just finished a haul — dirt, sand, the usual. Take what you need."
+      follow_dialogue: "Mara: Let us get moving! There is a whole world waiting to be dug up."
+      unfollow_dialogue: "Mara: I'll set up here, then. Come back when you need natural blocks or supplies."
+      stuck_dialogue: "Mara: Whoa, bit of a blockage! Just let me dig my way around!"
+      lost_dialogue: "Mara: Hey, where'd you go?! I'll be right here — come back when you can, I've got stuff to sort!"
+      heal_dialogue: "Mara: Ooh, food! Thank you! Now I have got the energy to dig all day!"
+      incorrect_food_item_dialogue: "Mara: Nope, that won't fill me up! Bring me some cooked meat!"
+      full_health_dialogue: "Mara: Aww, thanks! But I'm totally full up already!"
+      incorrect_food_item_when_full_health_dialogue: "Mara: I am already full of energy, and that is not even food! Keep it!"
+      shop: natural
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Mara
+        custom_model_data: null
+      shop_icon:
+        material: DIRT
+        name: Buy natural blocks
+        lore:
+          - Buy natural blocks from all biomes
+        custom_model_data: null
+      sellgui_icon:
+        material: SAND
+        name: Sell items
+        lore:
+          - Sell natural blocks in one go
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Mara follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Mara is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Mara stop following you
+        custom_model_data: null
+      interaction_menu:
+        19: interaction_icon
+        21: shop_icon
+        23: sellgui_icon
+        25: follow_state
   dorian:
     name: Dorian
-    shop: decorative_blocks
     skin_value: "ewogICJ0aW1lc3RhbXAiIDogMTc4NzA3ODA1MDY1MSwKICAicHJvZmlsZUlkIiA6ICI2N2M1NzUxMzY1Mzg0MWJjYTQ1MTkwY2IyZGFiMWEwOSIsCiAgInByb2ZpbGVOYW1lIiA6ICJuaXRlc3RhbGtlcjg3IiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlL2M5NDg3ZjA3Y2Y3OGJmNGIwN2JjNzRlZWE1ZDA4MDU5ZTk4M2RlMjQ2ZjI3NjI2MGMxNjhiNGFmMmQ4NzViNDIiLAogICAgICAibWV0YWRhdGEiIDogewogICAgICAgICJtb2RlbCIgOiAic2xpbSIKICAgICAgfQogICAgfQogIH0KfQ=="
     skin_signature: "thBMnhussTmaBs3P9JMz77OkG8pU3kFxGar565JaJvTbyaVvT3iSA7bHpTjkl3xcp7S4fT+FrBNvTEVn9zH7Dl8Kg9X8tEf6DqAK1nXwsGfhlC4AiMPzEntVVJLwApB0gPBw/liAKi1qOV9L4bh4OP405oG0R4ADokjsykcmoRB72G+ZsI2NsuFTRS8O99dB+nKyIg+regZVS7ANpmGk6nkoIdaer0Cazi6XcpqgAWqDkZe3QQiSokP7rEytQy7Mg5fszN7FhzQsNXMNJAuDqyaNiNsA/jkXiaZoudPIecy2RRHnFF+VGhROpCk3UXnP0pz/JeFDGa/CVPSiuj/GLItkp080G5NcSku19sTCZcFhi5jYuI7wk9gI2YNX8uzHpFADBo9DmLWyHi9GPp7CMxRtHiN5nt6auNNZdtd4eGCa4TD4ovv4hi2n0fe7fQNPSbhD/TozbOTlqq+P9DbBvGo8Vm+UMJDrUBya1iUKOmR9QXO4dJSbfNbvXtvxK487TPcWr7KLVMx8Yf5xSb2T9Bl+4ZltYWsJjGj5LmjoUvFRhffz/bCVnyJyByV+oBe0Y6cZx+jZ3sPOHHWdhKvYTuWq5h5Q7InArekHLW2Ep/Gvw17fZTJ5c09+dzgY/AJQeaJQNuK5RkcXQLXsDqgbJz/ia7yL3O0kPZMQCM7773o="
     spawn_text: <gray><italic>Hm... Someone nearby seems to be working with colourful blocks</italic></gray>
-    interaction_dialogue: "Dorian: A craftsman without his palette is nothing. Mine was taken from me or lost, I'd rather not say. Bring it back, and I shall ensure your structures are worthy of being called art"
-    correct_item_dialogue: "Dorian: Ah, my palette! Now we can bring a little beauty and colour into this world."
-    incorrect_item_dialogue: "Dorian: No, my friend, that is not what I requested. Bring me the proper item."
-    follow_dialogue: "Dorian: Lead the way, my friend. Perhaps the journey will offer some inspiration."
-    non_shopkeeper_unfollow_dialogue: "Dorian: Then we shall part here. There are more sights to see and inspiration to find."
-    shopkeeper_unfollow_dialogue: "Dorian: Very well, I shall remain here. Return when your eye for beauty needs satisfying."
-    incorrect_food_item_dialogue: "Dorian: My friend, one cannot restore a craftsman's spirit with that. Bring me properly cooked meat."
-    full_health_dialogue: "Dorian: A generous thought, my friend, but I am in fine health. Hold onto that for now."
-    lost_distance: 50
-    stuck_dialogue: "Dorian: Oh, what an unfortunate obstruction! A moment, I'll find a more graceful route."
-    non_shopkeeper_lost_dialogue: "Dorian: And just like that, my audience has vanished. I'll take my wares elsewhere."
-    shopkeeper_lost_dialogue: "Dorian: My, my, you've disappeared! Do come find me; I'll remain here awaiting your return."
     glow: true
     spawn_radius: 100
     despawn_time: 600
-    item:
-      id: dorians_palette
-      name: Dorian's Palette
-      lore:
-        - Hand this to Dorian
-      custom_model_data: dorians_palette
-      recipe:
-        shape:
-          - GTG
-          - DXD
-          - GTG
-        ingredients:
-          G: GLASS
-          T: TERRACOTTA
-          D: WHITE_DYE
-          X: CLAY_BALL
-    shop_icon:
-      material: GLASS
-      name: Buy decorative blocks
-      lore:
-        - Buy coloured glass, concrete, terracotta and more
-    sellgui_icon:
-      material: TERRACOTTA
-      name: Sell items
-      lore:
-        - Sell decorative blocks in one go
+    claim_type: item
+    items:
+      - dorians_palette
+    claim_cost: 2250
+    unclaimed:
+      lost_distance: 50
+      interaction_dialogue: "Dorian: A craftsman without his palette is nothing. Mine was taken from me or lost, I'd rather not say. Bring it back, and I shall ensure your structures are worthy of being called art"
+      item_claim_dialogue: "Dorian: Ah, my palette! At last, colour and craft may return to their proper place. You have my gratitude, my friend."
+      incorrect_item_dialogue: "Dorian: No, my friend, that is not what I requested. Bring me the proper item."
+      money_claim_dialogue: "Dorian: An agreeable sum, my friend. I accept; let us make something worthy of admiration."
+      insufficient_money_dialogue: "Dorian: I fear the amount falls short, my friend. Return with the full sum, and our arrangement may begin."
+      follow_dialogue: "Dorian: Lead the way, my friend. Perhaps the journey will offer some inspiration."
+      unfollow_dialogue: "Dorian: Then we shall part here. There are more sights to see and inspiration to find."
+      stuck_dialogue: "Dorian: Oh, what an unfortunate obstruction! A moment, I'll find a more graceful route."
+      lost_dialogue: "Dorian: And just like that, my audience has vanished. I'll take my wares elsewhere."
+      heal_dialogue: "Dorian: A thoughtful offering, my friend. It restores both strength and inspiration; thank you."
+      incorrect_food_item_dialogue: "Dorian: My friend, one cannot restore a craftsman's spirit with that. Bring me properly cooked meat."
+      full_health_dialogue: "Dorian: A generous thought, my friend, but I am in fine health. Hold onto that for now."
+      incorrect_food_item_when_full_health_dialogue: "Dorian: Your kindness is appreciated, my friend, but I am quite well — and that is hardly a meal. Keep it."
+      shop: decorative_blocks
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Dorian
+        custom_model_data: null
+      shop_icon:
+        material: GLASS
+        name: Buy decorative blocks
+        lore:
+          - Buy coloured glass, concrete, terracotta and more
+        custom_model_data: null
+      sellgui_icon:
+        material: TERRACOTTA
+        name: Sell items
+        lore:
+          - Sell decorative blocks in one go
+        custom_model_data: null
+      item_icon:
+        material: ENCHANTED_BOOK
+        name: Dorian's Palette
+        lore:
+          - Left click to give Dorian's Palette to Dorian
+          - Right click to view Dorian's Palette recipe
+        custom_model_data: dorians_palette
+      money_icon:
+        material: GOLD_INGOT
+        name: Claim with money
+        lore:
+          - Claim Dorian with <green>$2250</green>
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Dorian follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Dorian is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Dorian stop following you
+        custom_model_data: null
+      interaction_menu:
+        20: interaction_icon
+        22: claim_action
+        24: follow_state
+    claimed:
+      lost_distance: 50
+      interaction_dialogue: "Ah, my favourite patron returns! Come, let us find something worthy of your latest creation."
+      follow_dialogue: "Dorian: Lead the way, my friend. Perhaps the journey will offer some inspiration."
+      unfollow_dialogue: "Dorian: Very well, I shall remain here. Return when your eye for beauty needs satisfying."
+      stuck_dialogue: "Dorian: Oh, what an unfortunate obstruction! A moment, I'll find a more graceful route."
+      lost_dialogue: "Dorian: My, my, you've disappeared! Do come find me; I'll remain here awaiting your return."
+      heal_dialogue: "Dorian: A thoughtful offering, my friend. It restores both strength and inspiration; thank you."
+      incorrect_food_item_dialogue: "Dorian: My friend, one cannot restore a craftsman's spirit with that. Bring me properly cooked meat."
+      full_health_dialogue: "Dorian: A generous thought, my friend, but I am in fine health. Hold onto that for now."
+      incorrect_food_item_when_full_health_dialogue: "Dorian: I am in excellent health already, my friend, and that is not fit for the table. Do keep it."
+      shop: decorative_blocks
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Dorian
+        custom_model_data: null
+      shop_icon:
+        material: GLASS
+        name: Buy decorative blocks
+        lore:
+          - Buy coloured glass, concrete, terracotta and more
+        custom_model_data: null
+      sellgui_icon:
+        material: TERRACOTTA
+        name: Sell items
+        lore:
+          - Sell decorative blocks in one go
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Dorian follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Dorian is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Dorian stop following you
+        custom_model_data: null
+      interaction_menu:
+        19: interaction_icon
+        21: shop_icon
+        23: sellgui_icon
+        25: follow_state
   marcus:
     name: Marcus
-    shop: resources
     skin_value: "ewogICJ0aW1lc3RhbXAiIDogMTc1MjAwMDMxMTkwMCwKICAicHJvZmlsZUlkIiA6ICI1NzI1YWJkMzY4MGI0MWVlOWJjMzhhNmUyM2M5OGNiMiIsCiAgInByb2ZpbGVOYW1lIiA6ICJBYmVuZHJlZ2VuXyIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS8zOWU3Yjg4ZTQ2MmVmZmYwYWVkNDlmZTZiODQwNzc5ODE1ZDZkOTE3YmZlYTA3NzQzMGJmYjIwNGZhYzY3ZTIzIgogICAgfQogIH0KfQ=="
     skin_signature: "Sm46jOpiP4VQql08UdbRXuqlNMXN3pYw1H9nfl2XvxDVmAQc6avY7JZA3dOjLydG6qvIdeWf5QA0i8cKKDufgyPfb2TZtbVeIfx37NNQbBKWWbSKAN5Cd3gHY2+TxMjAFNpQxHqibOiz9uHe98hchvNq8s2kiAo43bVtB6ejrsohhvt5wPCpBljcl2+emFqIryghJigcpGpROfy2rakQ7lf/y/PFQB0AI1X2e4J/lV/A5JZEz523y5XlmQwT0tpNBmj7kDevJYj3Z+eWkEj0awBTDFjgGuzfl+iuFecL93cWNnPWEj2JwzP2jBBqnXJKX3boq+BFnFurUCC5AA2U0Zkm2pZ6P6yPvpHgw6CZeDH5j5J5FmEArOKYgqcUlGAxhbmclAnw1WbLmtTuf8n5UKW2EXGLcZAZF21eaveve98nlw29rVL+d9hFPybMY7dtMuJqy8bvcWJq7KFATkqv/gxle+Bul+DdfQAxlwDIohZaPtBS8CB9F05emEsrLW8LJyl3qnuu45pc/3OSjGvrlGGyi7GLAIKyFLCUebJNrq3mhAkSNKdD79qoFJBRVzvW+49qWP0xxawzHU+U5kTxLNV96KT72ePccFhlqMh3RIiVkeE0MkFcSjv4Yx0i85+AXRw7GbTdIfm6ZDlg4VaUAbbBDWY6gDLMIqft5g8Q5+c="
     spawn_text: <gray><italic>Hm... Someone nearby seems to be trading in valuable resources</italic></gray>
-    interaction_dialogue: "Marcus: No Charm, no trade. Bring it back, and you will have access to my valuables"
-    correct_item_dialogue: "Marcus: The charm! A fine eye for valuable things. Now, let us discuss business."
-    incorrect_item_dialogue: "Marcus: No deal. That isn't what I asked for. Come back with the right item."
-    follow_dialogue: "Marcus: Very well. Lead on; let us see whether this trip proves worthwhile."
-    non_shopkeeper_unfollow_dialogue: "Marcus: Our arrangement ends here. I have other prospects to pursue."
-    shopkeeper_unfollow_dialogue: "Marcus: I shall remain here. Return when you're ready to do business."
-    incorrect_food_item_dialogue: "Marcus: Unacceptable. Cooked meat only. Do not waste my time."
-    full_health_dialogue: "Marcus: Unnecessary. I am at full strength."
-    lost_distance: 50
-    stuck_dialogue: "Marcus: Hm. Route obstructed. I'll recalculate and proceed."
-    non_shopkeeper_lost_dialogue: "Marcus: Client out of range. This isn't a profitable use of my time; I'm moving on."
-    shopkeeper_lost_dialogue: "Marcus: We've lost contact. Return here when convenient; I'll keep the business open."
     glow: true
     spawn_radius: 100
     despawn_time: 600
-    item:
-      id: marcuss_charm
-      name: Marcus's Charm
-      lore:
-        - Hand this to Marcus
-      custom_model_data: marcuss_charm
-      recipe:
-        shape:
-          - GDG
-          - DAD
-          - GDG
-        ingredients:
-          G: GOLD_INGOT
-          D: DIAMOND
-          A: AMETHYST_SHARD
-    shop_icon:
-      material: DIAMOND
-      name: Buy resources
-      lore:
-        - Buy valuable resources
-    sellgui_icon:
-      material: GOLD_INGOT
-      name: Sell items
-      lore:
-        - Sell resource in one go
+    claim_type: item
+    items:
+      - marcuss_charm
+    claim_cost: 5250
+    unclaimed:
+      lost_distance: 50
+      interaction_dialogue: "Marcus: No Charm, no trade. Bring it back, and you will have access to my valuables"
+      item_claim_dialogue: "Marcus: The charm. As agreed. Our arrangement begins — do not make me regret it."
+      incorrect_item_dialogue: "Marcus: No deal. That isn't what I asked for. Come back with the right item."
+      money_claim_dialogue: "Marcus: Payment confirmed. We have a deal. Do not waste my time."
+      insufficient_money_dialogue: "Marcus: Insufficient. Return with the correct amount."
+      follow_dialogue: "Marcus: Very well. Lead on; let us see whether this trip proves worthwhile."
+      unfollow_dialogue: "Marcus: Our arrangement ends here. I have other prospects to pursue."
+      stuck_dialogue: "Marcus: Hm. Route obstructed. I'll recalculate and proceed."
+      lost_dialogue: "Marcus: Client out of range. This isn't a profitable use of my time; I'm moving on."
+      heal_dialogue: "Marcus: Adequate. My efficiency is restored."
+      incorrect_food_item_dialogue: "Marcus: Unacceptable. Cooked meat only. Do not waste my time."
+      full_health_dialogue: "Marcus: Unnecessary. I am at full strength."
+      incorrect_food_item_when_full_health_dialogue: "Marcus: I am at full capacity. That item is irrelevant."
+      shop: resources
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Marcus
+        custom_model_data: null
+      shop_icon:
+        material: DIAMOND
+        name: Buy resources
+        lore:
+          - Buy valuable resources
+        custom_model_data: null
+      sellgui_icon:
+        material: GOLD_INGOT
+        name: Sell items
+        lore:
+          - Sell resource in one go
+        custom_model_data: null
+      item_icon:
+        material: ENCHANTED_BOOK
+        name: Marcus's Charm
+        lore:
+          - Left click to give Marcus's Charm to Marcus
+          - Right click to view Marcus's Charm recipe
+        custom_model_data: marcuss_charm
+      money_icon:
+        material: GOLD_INGOT
+        name: Claim with money
+        lore:
+          - Claim Marcus with <green>$5250</green>
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Marcus follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Marcus is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Marcus stop following you
+        custom_model_data: null
+      interaction_menu:
+        20: interaction_icon
+        22: claim_action
+        24: follow_state
+    claimed:
+      lost_distance: 50
+      interaction_dialogue: "You know where to find value. That's why you keep coming back."
+      follow_dialogue: "Marcus: Very well. Lead on; let us see whether this trip proves worthwhile."
+      unfollow_dialogue: "Marcus: I shall remain here. Return when you're ready to do business."
+      stuck_dialogue: "Marcus: Hm. Route obstructed. I'll recalculate and proceed."
+      lost_dialogue: "Marcus: We've lost contact. Return here when convenient; I'll keep the business open."
+      heal_dialogue: "Marcus: Adequate. My efficiency is restored."
+      incorrect_food_item_dialogue: "Marcus: Unacceptable. Cooked meat only. Do not waste my time."
+      full_health_dialogue: "Marcus: Unnecessary. I am at full strength."
+      incorrect_food_item_when_full_health_dialogue: "Marcus: Unnecessary. I am already at full capacity."
+      shop: resources
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Marcus
+        custom_model_data: null
+      shop_icon:
+        material: DIAMOND
+        name: Buy resources
+        lore:
+          - Buy valuable resources
+        custom_model_data: null
+      sellgui_icon:
+        material: GOLD_INGOT
+        name: Sell items
+        lore:
+          - Sell resource in one go
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Marcus follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Marcus is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Marcus stop following you
+        custom_model_data: null
+      interaction_menu:
+        19: interaction_icon
+        21: shop_icon
+        23: sellgui_icon
+        25: follow_state
   edmund:
     name: Edmund
-    shop: crops
     skin_value: "ewogICJ0aW1lc3RhbXAiIDogMTczMTA3NTM5NTk5NywKICAicHJvZmlsZUlkIiA6ICIzMzU3MWJiY2UyMDE0MTRiYmNkMDYyMjEyZTI4MjBlMyIsCiAgInByb2ZpbGVOYW1lIiA6ICJUaGFkb21JbmF0b3I0NzgiLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYTRiMDY1MWZmZTc4NjI3N2Y1YzQ2ZDA0MmUzMjk5MmQxODEzZThmYTIwMGZiZTY0N2U3ZTExNzU1NTQ0ZjAxMCIKICAgIH0KICB9Cn0="
     skin_signature: "Owl0tKu5XvedgGFcYWJSaOqi4gcHMi+G1KcTwFJWcjHc1edxJj3nponwC0S8j3Ro1uSvlSjZ8EhkgBDH86CP6Wc/lENoPw78EzhLfO97AHsWKK9TddhTzrkGgDhSiBpRRfDnX/FUzEfT/K2VRSqYTi+ZaZfj31Q9aYXu3mXPJLXKUpWsPz6BAoz93cOBIY+XEk42AwZgo4LBXePcavC0Iw5FeDk60iP0VH2Re94pAOwGHfoJ+thv5uoqwGMbHQPmESeYP0AgNBH6h9FGzrTjlrJKkSI2NM3Ed7ll9/kWPEzJ5TclBLDYA9TAhJSz2r0T2IS2F0YNPcBbyUbYy0lgptOFW/rqx47ViWm4bEOdE4uGncYN2X1OQCD3hHVkKn6EeTX5/apcUKNIXtbbI6DmdvGYAuAhXTMB8FcQRcUooxLRSoaWKjCmWJ7F/2gcaES7EmywrhwK28vmQMQGYFq1bxmfInTruuVmnA41fUqO/jRKAYbBi6qnweIQqNTR4uvEtWN195gzZe087uSwFKrqSyJgXSfD0/NDacQAd5VyIMkD8KqiT5j7ZqBddKF4L01ETvy+8QiJ+AQ4upi1ghWxLPz7FHbPCHHr1kg+KbBkWU2OQdW8KLvLikAXolnRnPZvlraj01ik5JuUAVvvMxWs3ehqYqmZT3HyYIYH2w8j2tA="
     spawn_text: <gray><italic>Hm... I can smell freshly harvested crops nearby</italic></gray>
-    interaction_dialogue: "Edmund: My seed pouch went missing and I won't plant a thing without it. It'll turn up somewhere or maybe you can piece one together. Either way, bring it back and you'll have all the crops you need"
-    correct_item_dialogue: "Edmund: There it is! With my seed pouch back, the fields will be flourishing in no time."
-    incorrect_item_dialogue: "Edmund: I'm afraid that isn't the item I need. Please bring the correct one."
-    follow_dialogue: "Edmund: Let us get going, then. There is always more to grow and gather."
-    non_shopkeeper_unfollow_dialogue: "Edmund: I'll head back to my own work now. The fields won't tend themselves."
-    shopkeeper_unfollow_dialogue: "Edmund: I'll stay here for now. Come by when you need crops or farming supplies."
-    incorrect_food_item_dialogue: "Edmund: I appreciate the thought, but I need cooked meat to recover."
-    full_health_dialogue: "Edmund: Thank you, truly, but I'm feeling quite well already."
-    lost_distance: 50
-    stuck_dialogue: "Edmund: Oh, that's a bit of a snag. I'll work my way around it."
-    non_shopkeeper_lost_dialogue: "Edmund: Can't find you now. Best get back to the fields — there's plenty to be done."
-    shopkeeper_lost_dialogue: "Edmund: Can't spot you now. I'll stay here a while — come by whenever, I'm not going anywhere."
     glow: true
     spawn_radius: 100
     despawn_time: 600
-    item:
-      id: edmunds_seed_pouch
-      name: Edmund's Seed Pouch
-      lore:
-        - Hand this to Edmund
-      custom_model_data: edmunds_seed_pouch
-      recipe:
-        shape:
-          - WPW
-          - PBP
-          - WPW
-        ingredients:
-          W: WHEAT_SEEDS
-          P: PUMPKIN_SEEDS
-          B: BUNDLE
-    shop_icon:
-      material: WHEAT
-      name: Buy crops
-      lore:
-        - Buy seeds, crops and farming supplies
-    sellgui_icon:
-      material: CARROT
-      name: Sell items
-      lore:
-        - Sell crops in one go
+    claim_type: item
+    items:
+      - edmunds_seed_pouch
+    claim_cost: 2850
+    unclaimed:
+      lost_distance: 50
+      interaction_dialogue: "Edmund: My seed pouch went missing and I won't plant a thing without it. It'll turn up somewhere or maybe you can piece one together. Either way, bring it back and you'll have all the crops you need"
+      item_claim_dialogue: "Edmund: My seed pouch! Well, that's a relief. Now I can get the fields growing again. Thank you kindly."
+      incorrect_item_dialogue: "Edmund: I'm afraid that isn't the item I need. Please bring the correct one."
+      money_claim_dialogue: "Edmund: That's the full amount? Splendid. You've got yourself a deal, and I'll see you get a good harvest's worth."
+      insufficient_money_dialogue: "Edmund: Not quite enough yet, I'm afraid. Gather a little more and come back; the offer isn't going anywhere."
+      follow_dialogue: "Edmund: Let us get going, then. There is always more to grow and gather."
+      unfollow_dialogue: "Edmund: I'll head back to my own work now. The fields won't tend themselves."
+      stuck_dialogue: "Edmund: Oh, that's a bit of a snag. I'll work my way around it."
+      lost_dialogue: "Edmund: Can't find you now. Best get back to the fields — there's plenty to be done."
+      heal_dialogue: "Edmund: That's just what I needed. A bit of good food and I'll be back on my feet tending the fields."
+      incorrect_food_item_dialogue: "Edmund: I appreciate the thought, but I need cooked meat to recover."
+      full_health_dialogue: "Edmund: Thank you, truly, but I'm feeling quite well already."
+      incorrect_food_item_when_full_health_dialogue: "Edmund: I'm feeling well already, thank you, and that isn't something I can eat. Best keep it."
+      shop: crops
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Edmund
+        custom_model_data: null
+      shop_icon:
+        material: WHEAT
+        name: Buy crops
+        lore:
+          - Buy seeds, crops and farming supplies
+        custom_model_data: null
+      sellgui_icon:
+        material: CARROT
+        name: Sell items
+        lore:
+          - Sell crops in one go
+        custom_model_data: null
+      item_icon:
+        material: ENCHANTED_BOOK
+        name: Edmund's Seed Pouch
+        lore:
+          - Left click to give Edmund's Seed Pouch to Edmund
+          - Right click to view Edmund's Seed Pouch recipe
+        custom_model_data: edmunds_seed_pouch
+      money_icon:
+        material: GOLD_INGOT
+        name: Claim with money
+        lore:
+          - Claim Edmund with <green>$2850</green>
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Edmund follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Edmund is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Edmund stop following you
+        custom_model_data: null
+      interaction_menu:
+        20: interaction_icon
+        22: claim_action
+        24: follow_state
+    claimed:
+      lost_distance: 50
+      interaction_dialogue: "Good to see you again. Crops don't wait, and neither do I. What are you planting today?"
+      follow_dialogue: "Edmund: Let us get going, then. There is always more to grow and gather."
+      unfollow_dialogue: "Edmund: I'll stay here for now. Come by when you need crops or farming supplies."
+      stuck_dialogue: "Edmund: Oh, that's a bit of a snag. I'll work my way around it."
+      lost_dialogue: "Edmund: Can't spot you now. I'll stay here a while — come by whenever, I'm not going anywhere."
+      heal_dialogue: "Edmund: That's just what I needed. A bit of good food and I'll be back on my feet tending the fields."
+      incorrect_food_item_dialogue: "Edmund: I appreciate the thought, but I need cooked meat to recover."
+      full_health_dialogue: "Edmund: Thank you, truly, but I'm feeling quite well already."
+      incorrect_food_item_when_full_health_dialogue: "Edmund: I'm full of energy already, and that won't do as food. Save it for another time."
+      shop: crops
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Edmund
+        custom_model_data: null
+      shop_icon:
+        material: WHEAT
+        name: Buy crops
+        lore:
+          - Buy seeds, crops and farming supplies
+        custom_model_data: null
+      sellgui_icon:
+        material: CARROT
+        name: Sell items
+        lore:
+          - Sell crops in one go
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Edmund follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Edmund is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Edmund stop following you
+        custom_model_data: null
+      interaction_menu:
+        19: interaction_icon
+        21: shop_icon
+        23: sellgui_icon
+        25: follow_state
   gordan:
     name: Gordan
-    shop: food
     skin_value: "ewogICJ0aW1lc3RhbXAiIDogMTYxNzMwMDU2MzQ4OCwKICAicHJvZmlsZUlkIiA6ICIzOWEzOTMzZWE4MjU0OGU3ODQwNzQ1YzBjNGY3MjU2ZCIsCiAgInByb2ZpbGVOYW1lIiA6ICJkZW1pbmVjcmFmdGVybG9sIiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlLzRjZjQ3OTQ1OGIxZjFmNDNlMzQxMzI3MDllNmZjNjM5Yzg5NzhiMzNmOWViMmU0YTg2M2E1MzJiNTViMTYxZjIiCiAgICB9CiAgfQp9"
     skin_signature: "Q2zpXmyp+i8T+4CWKAOPVRpK1mQSoYCdWxza6LClcmUwfx4+gNKdn9qGwcZ9cPnVg8EsgckcY1ii5M8qnYqYxGRT1IBIrXaTAK9tT4z2jRMnyprZBYTnVDjc4p4POKE1f7i6L+XflgWnf59gSfo4yQGqyo8OtZhliBfBxdVCogTVgbEz87QUZa18IM6iL03wBJUtoy/RbINgPayvrbxhkEwkf3q374pqCTokTsTxqRo4V5J3f3wV3Z0ttCBCbXFuJ5DsuU9dFfbsezjfucGHBBkI78XarTFaTXqLYql8Poa1MZJiFDy/wYvwWNaiSmfNr2mV8vjp/MeaHBI4YtgVMknYadxnRAYOg9sNQ6wVpEsATfukUx1D3N1eBFDXF0R1CYR2R9+itm56iKcoziqx9Uu7+phiI1C5K6Lvyobi56LWA/CtwMt0M8WG0wYO66RZraZIoG34tmGC64U1SyclSay2qkxQr9+baE85JNQZJnpPg/GgM+ez7q5qiOo1hnV2a2+VEm49AkXwJ4I1CMoTAlQP4j47d7SEovMu6MyLHnPfVlmrbjfOVmSV9aoLqHpElPissA6BWaEQh62yqE3PsQVOIYWptqniFp3L1tPBAbPG9YlGnoVN3yNHE10f5v9U3z1T2RCnnke8YWoBMsVhl1rTMDn0jkM1TnxHIxslD60="
     spawn_text: <gray><italic>Hm... Something delicious seems to be cooking nearby</italic></gray>
-    interaction_dialogue: "Gordan: No butcher knife, no cuts. Mine disappeared off my block one morning, gone without a trace. Find it or put one together, and I'll keep you fed better than anyone else in this place"
-    correct_item_dialogue: "Gordan: That's my knife! Now we're cooking. I'll make sure you never go hungry."
-    incorrect_item_dialogue: "Gordan: Not quite, friend. Bring me what I asked for, and we will be in business."
-    follow_dialogue: "Gordan: All right, friend! Lead on, and let us hope there is something good to eat along the way."
-    non_shopkeeper_unfollow_dialogue: "Gordan: All right, I'll stop here. I've got a kitchen to get back to."
-    shopkeeper_unfollow_dialogue: "Gordan: I'll stay here and keep the food coming. Come back hungry, friend!"
-    incorrect_food_item_dialogue: "Gordan: Friend, I know good food, and that isn't it. Bring me some cooked meat!"
-    full_health_dialogue: "Gordan: Ha, I appreciate it, but I'm already stuffed and healthy!"
-    lost_distance: 50
-    stuck_dialogue: "Gordan: Well, that's a stubborn little obstacle, friend! I'll get around it."
-    non_shopkeeper_lost_dialogue: "Gordan: Hey, friend, where'd you go? Guess I'll be moving along before the food gets cold!"
-    shopkeeper_lost_dialogue: "Gordan: Lost you there, friend! Come find me when you're hungry. I'll be right here!"
     glow: true
     spawn_radius: 100
     despawn_time: 600
-    item:
-      id: gordans_butcher_knife
-      name: Gordan's Butcher Knife
-      lore:
-        - Hand this to Gordan
-      custom_model_data: gordans_butcher_knife
-      recipe:
-        shape:
-          - SII
-          - SII
-          - "S  "
-        ingredients:
-          S: STICK
-          I: IRON_INGOT
-    shop_icon:
-      material: COOKED_BEEF
-      name: Buy food
-      lore:
-        - Buy meat and food supplies
-    sellgui_icon:
-      material: BEEF
-      name: Sell items
-      lore:
-        - Sell meat in one go
+    claim_type: item
+    items:
+      - gordans_butcher_knife
+    claim_cost: 2600
+    unclaimed:
+      lost_distance: 50
+      interaction_dialogue: "Gordan: No butcher knife, no cuts. Mine disappeared off my block one morning, gone without a trace. Find it or put one together, and I'll keep you fed better than anyone else in this place"
+      item_claim_dialogue: "Gordan: My knife! Ha, friend, now we are really cooking! This calls for a celebration meal!"
+      incorrect_item_dialogue: "Gordan: Not quite, friend. Bring me what I asked for, and we will be in business."
+      money_claim_dialogue: "Gordan: Ha, friend, you drive a hard bargain but a fair one! Welcome to the team!"
+      insufficient_money_dialogue: "Gordan: Ah, friend, you are a little short. Come back when you have saved up a bit more!"
+      follow_dialogue: "Gordan: All right, friend! Lead on, and let us hope there is something good to eat along the way."
+      unfollow_dialogue: "Gordan: All right, I'll stop here. I've got a kitchen to get back to."
+      stuck_dialogue: "Gordan: Well, that's a stubborn little obstacle, friend! I'll get around it."
+      lost_dialogue: "Gordan: Hey, friend, where'd you go? Guess I'll be moving along before the food gets cold!"
+      heal_dialogue: "Gordan: Ha, good thinking, friend! A cook who keeps their strength up is a cook who feeds everyone well!"
+      incorrect_food_item_dialogue: "Gordan: Friend, I know good food, and that isn't it. Bring me some cooked meat!"
+      full_health_dialogue: "Gordan: Ha, I appreciate it, but I'm already stuffed and healthy!"
+      incorrect_food_item_when_full_health_dialogue: "Gordan: I am already well fed, friend, and that is not even proper food! Save it!"
+      shop: food
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Gordan
+        custom_model_data: null
+      shop_icon:
+        material: COOKED_BEEF
+        name: Buy food
+        lore:
+          - Buy meat and food supplies
+        custom_model_data: null
+      sellgui_icon:
+        material: BEEF
+        name: Sell items
+        lore:
+          - Sell meat in one go
+        custom_model_data: null
+      item_icon:
+        material: ENCHANTED_BOOK
+        name: Gordan's Butcher Knife
+        lore:
+          - Left click to give Gordan's Butcher Knife to Gordan
+          - Right click to view Gordan's Butcher Knife recipe
+        custom_model_data: gordans_butcher_knife
+      money_icon:
+        material: GOLD_INGOT
+        name: Claim with money
+        lore:
+          - Claim Gordan with <green>$2600</green>
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Gordan follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Gordan is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Gordan stop following you
+        custom_model_data: null
+      interaction_menu:
+        20: interaction_icon
+        22: claim_action
+        24: follow_state
+    claimed:
+      lost_distance: 50
+      interaction_dialogue: "Ah, there you are. The cuts are fresh — I had a feeling you'd be stopping by."
+      follow_dialogue: "Gordan: All right, friend! Lead on, and let us hope there is something good to eat along the way."
+      unfollow_dialogue: "Gordan: I'll stay here and keep the food coming. Come back hungry, friend!"
+      stuck_dialogue: "Gordan: Well, that's a stubborn little obstacle, friend! I'll get around it."
+      lost_dialogue: "Gordan: Lost you there, friend! Come find me when you're hungry. I'll be right here!"
+      heal_dialogue: "Gordan: Ha, good thinking, friend! A cook who keeps their strength up is a cook who feeds everyone well!"
+      incorrect_food_item_dialogue: "Gordan: Friend, I know good food, and that isn't it. Bring me some cooked meat!"
+      full_health_dialogue: "Gordan: Ha, I appreciate it, but I'm already stuffed and healthy!"
+      incorrect_food_item_when_full_health_dialogue: "Gordan: Ha, I am already full, friend, and that is not even something I would put on a plate! Keep it!"
+      shop: food
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Gordan
+        custom_model_data: null
+      shop_icon:
+        material: COOKED_BEEF
+        name: Buy food
+        lore:
+          - Buy meat and food supplies
+        custom_model_data: null
+      sellgui_icon:
+        material: BEEF
+        name: Sell items
+        lore:
+          - Sell meat in one go
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Gordan follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Gordan is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Gordan stop following you
+        custom_model_data: null
+      interaction_menu:
+        19: interaction_icon
+        21: shop_icon
+        23: sellgui_icon
+        25: follow_state
   seraphim:
     name: Seraphim
-    shop: tools
     skin_value: "ewogICJ0aW1lc3RhbXAiIDogMTcxMjM4MDEwMTk4NCwKICAicHJvZmlsZUlkIiA6ICI4ZTZlM2E4ZjRmYjA0NjhlOGQ5MTU5YmU3ZDYxYzRmNSIsCiAgInByb2ZpbGVOYW1lIiA6ICAiR3Vpb2xobzY3OCIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS9lYmMyYjAwMzI2MGE1ZGE1ZDNhNzVjNDg2ZWQyYjhlYzRmOGQ5M2RiNzg4MjUyYWQ5ZGMyNWY4ZTc0NWRlY2RjIiwKICAgICAgIm1ldGFkYXRhIiA6IHsKICAgICAgICAibW9kZWwiIDogInNsaW0iCiAgICAgIH0KICAgIH0KICB9Cn0="
     skin_signature: "nbzKTsLaMoQxuoAJtgp0skU3OmrSPRc8FgJAhjFKro/4fWJIpu6UjeSWFIbhIV9jgOy/GBYStD26cJ5yFRxuieZPUfVjLJguwqxuZsiGwuOoMoBw+LjSoEXePPjRKGnj2uekptipNaam6BkHj0wb3skcNO93E/L7l0qsfsJHINzV3aiPw8Wh5TkU+f4c9kev+bGrzUBN5y7dxOosA0klBv1j73XJcxQvA4HFwWkIrnX5hCZwY2X0fw/SQJXNKHskKZQdXnjhTU3hah81ZuDA1MkC7Fg3ccs/NiAq9XD3zItaKgqllhncSF5OvQzF2TnFrFVAPY88tso0unD3vBx4dVnRyIzlb6IsANvpltjZsN7t6JWKJle3JWggnN9lRpc6hfJBCEktPs8QFWBhO19zpcqLz0d3QGEu9nGG9d4PWQVVi9SFoQDqTXx/ji7hz8ZNTH/lYu+fFw4S7kDTy2S9iM2td/Hh/hB/MiO8hFq+ALZfgZbnvB0sqW1Fu93oLxJOiZlubvhSGDYllQYSXn3JcXIj1X2b7rwOlF5nIhcHacZVU23X8eANW5NHOde1IoYlB2WGz80Z94gPU0qNQQ1CD0akuyn6cUAcwY7xxlUQLgN/Amn0nMxdnZyVyuPV0F5vt3o+D7Gt5k50ZoomCq+taJAp3RVTpjEfy9PZ5sKn0to="
     spawn_text: <gray><italic>Hm... I hear metal clanging from a workshop nearby</italic></gray>
-    interaction_dialogue: "Seraphim: An anvil is not supposed to break. Mine did. Years of use and one day it just gave out on me. Get me a new one and I will make sure you never go without a good tool"
-    correct_item_dialogue: "Seraphim: A fine anvil! With this, I'll get back to making tools that last a lifetime."
-    incorrect_item_dialogue: "Seraphim: This is not what I requested. Return with the proper item."
-    follow_dialogue: "Seraphim: Lead on. A good craftsperson knows that fine work can be found anywhere."
-    non_shopkeeper_unfollow_dialogue: "Seraphim: This is where I leave you. I've tools to mend and work to return to."
-    shopkeeper_unfollow_dialogue: "Seraphim: I'll stay here. Come back when you need a dependable tool."
-    incorrect_food_item_dialogue: "Seraphim: That will not restore my strength. Bring properly cooked meat."
-    full_health_dialogue: "Seraphim: I require nothing. I am at full strength."
-    lost_distance: 50
-    stuck_dialogue: "Seraphim: Hm. The path is blocked. I'll find a better route — give me a moment."
-    non_shopkeeper_lost_dialogue: "Seraphim: You are no longer within reach. I shall resume my route."
-    shopkeeper_lost_dialogue: "Seraphim: Your location is no longer within range. Please return here when ready; I will remain at my post."
     glow: true
     spawn_radius: 100
     despawn_time: 600
-    item:
-      id: seraphims_anvil
-      name: Seraphim's Anvil
-      lore:
-        - Hand this to Seraphim
-      custom_model_data: seraphims_anvil
-      recipe:
-        shape:
-          - BIB
-          - IAI
-          - BIB
-        ingredients:
-          B: IRON_BLOCK
-          I: IRON_INGOT
-          A: ANVIL
-    shop_icon:
-      material: IRON_PICKAXE
-      name: Buy tools
-      lore:
-        - Buy tools and equipment
-    sellgui_icon:
-      material: IRON_INGOT
-      name: Sell items
-      lore:
-        - Sell tools in one go
+    claim_type: item
+    items:
+      - seraphims_anvil
+    claim_cost: 7250
+    unclaimed:
+      lost_distance: 50
+      interaction_dialogue: "Seraphim: An anvil is not supposed to break. Mine did. Years of use and one day it just gave out on me. Get me a new one and I will make sure you never go without a good tool"
+      item_claim_dialogue: "Seraphim: The anvil is sound. Good. I can return to making tools that will not fail their owners. You have my thanks."
+      incorrect_item_dialogue: "Seraphim: This is not what I requested. Return with the proper item."
+      money_claim_dialogue: "Seraphim: The agreed sum is present. Payment accepted. I will provide work worthy of the price."
+      insufficient_money_dialogue: "Seraphim: The payment is incomplete. Return with the full amount; I do not begin work on uncertain terms."
+      follow_dialogue: "Seraphim: Lead on. A good craftsperson knows that fine work can be found anywhere."
+      unfollow_dialogue: "Seraphim: This is where I leave you. I've tools to mend and work to return to."
+      stuck_dialogue: "Seraphim: Hm. The path is blocked. I'll find a better route — give me a moment."
+      lost_dialogue: "Seraphim: You are no longer within reach. I shall resume my route."
+      heal_dialogue: "Seraphim: Sustenance received. My strength is restored. Thank you."
+      incorrect_food_item_dialogue: "Seraphim: That will not restore my strength. Bring properly cooked meat."
+      full_health_dialogue: "Seraphim: I require nothing. I am at full strength."
+      incorrect_food_item_when_full_health_dialogue: "Seraphim: I am already at full strength, and this is not suitable food. Keep it."
+      shop: tools
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Seraphim
+        custom_model_data: null
+      shop_icon:
+        material: IRON_PICKAXE
+        name: Buy tools
+        lore:
+          - Buy tools and equipment
+        custom_model_data: null
+      sellgui_icon:
+        material: IRON_INGOT
+        name: Sell items
+        lore:
+          - Sell tools in one go
+        custom_model_data: null
+      item_icon:
+        material: ENCHANTED_BOOK
+        name: Seraphim's Anvil
+        lore:
+          - Left click to give Seraphim's Anvil to Seraphim
+          - Right click to view Seraphim's Anvil recipe
+        custom_model_data: seraphims_anvil
+      money_icon:
+        material: GOLD_INGOT
+        name: Claim with money
+        lore:
+          - Claim Seraphim with <green>$7250</green>
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Seraphim follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Seraphim is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Seraphim stop following you
+        custom_model_data: null
+      interaction_menu:
+        20: interaction_icon
+        22: claim_action
+        24: follow_state
+    claimed:
+      lost_distance: 50
+      interaction_dialogue: "Back for more? Excellent. A good craftsman never runs short of work, nor should a good customer run short of tools."
+      follow_dialogue: "Seraphim: Lead on. A good craftsperson knows that fine work can be found anywhere."
+      unfollow_dialogue: "Seraphim: I'll stay here. Come back when you need a dependable tool."
+      stuck_dialogue: "Seraphim: Hm. The path is blocked. I'll find a better route — give me a moment."
+      lost_dialogue: "Seraphim: Your location is no longer within range. Please return here when ready; I will remain at my post."
+      heal_dialogue: "Seraphim: Sustenance received. My strength is restored. Thank you."
+      incorrect_food_item_dialogue: "Seraphim: That will not restore my strength. Bring properly cooked meat."
+      full_health_dialogue: "Seraphim: I require nothing. I am at full strength."
+      incorrect_food_item_when_full_health_dialogue: "Seraphim: My health is already optimal. This item is neither needed nor suitable."
+      shop: tools
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Seraphim
+        custom_model_data: null
+      shop_icon:
+        material: IRON_PICKAXE
+        name: Buy tools
+        lore:
+          - Buy tools and equipment
+        custom_model_data: null
+      sellgui_icon:
+        material: IRON_INGOT
+        name: Sell items
+        lore:
+          - Sell tools in one go
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Seraphim follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Seraphim is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Seraphim stop following you
+        custom_model_data: null
+      interaction_menu:
+        19: interaction_icon
+        21: shop_icon
+        23: sellgui_icon
+        25: follow_state
   edward:
     name: Edward
-    shop: weapons
     skin_value: "ewogICJ0aW1lc3RhbXAiIDogMTYyMzA2MTMyNTc2NywKICAicHJvZmlsZUlkIiA6ICJjNTBhZmE4YWJlYjk0ZTQ1OTRiZjFiNDI1YTk4MGYwMiIsCiAgInByb2ZpbGVOYW1lIiA6ICJUd29FQmFlIiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlLzIzMTUwNTNhN2MzNWMzMGY0MjhiOGNkZjk0ZGJlZjlmMmY3YzBhZDRhYzEyYzUwNWE2YTVjODZkYzNjMTlhNDEiCiAgICB9CiAgfQp9"
     skin_signature: "qyI3DwgBDoliq/tCdSoAKGSJSz0P6M9T2rb0VQ7IFl42jnYDOITCPlIwuSlnjg7LcFMbVUt9rYZ61tuSR1NGJg/nJPt384hEfq8s4uq1vt02vWApo0SVzFPvqAuIu7GWC9NguSDF7AIqi7v6U8s/4U3BxG1PKoy6HFkyemPx5W7pZn2Z05TCj7zg/RGTu5pyuSPSBnYFjhcVQupkk+Uwke+/+Z6IwNPyxPAbqyn9gJICyxj/2MIVjpVtplqMKHlAzOv0IEv35xhRUg5kBgFLJ1WIb9zdNYs8VYsQJ/7NnvXOocLhtY7mr6mk1BxaA2nmZJdqPcVITfYKsa7ZIARhHoWaATdB+dTnk51v/6ShtC6oUGpOyWbexStcj9kHjk+YL84wNFA7tM+UOpchidODfsgcC1/LHB+DxbSm1Sf/qzIs6cHsiR87zDML9CE+xGM36jWMzcTnPeoou2naO1izJ6NhVHSWtON3SZ3QIgNnKakilklIUWh5IJN26mrArnHe5v+PfmQu2QGRIT0Z5nYsVyRJoSWZkaB8Qp35ZfF2NZ+fbek+XsCFt2D6lqIkwkR9CsI/xQwhpbaJzw2VuZF/jKpWolR+1VjXg4y/HX0Ur79AGmo0mHGJOC8o+XlJogM846ibmnwAkrUdpM45GMn4+6yw60i+1sktBNMaPs7Y2iyY="
     spawn_text: <gray><italic>Hm... I hear a hammer ringing against metal nearby</italic></gray>
-    interaction_dialogue: "Edward: Every weapon I have ever forged was made on that table. It went missing and I have not been able to finish a single blade since. Bring me a new one and I will have the finest weapons ready for you"
-    correct_item_dialogue: "Edward: The smithing table! At last, I can return to forging weapons worthy of legends."
-    incorrect_item_dialogue: "Edward: That is not the item I need. Please bring the one I requested."
-    follow_dialogue: "Edward: Show me the way. A smith never knows where the next great weapon begins."
-    non_shopkeeper_unfollow_dialogue: "Edward: The road ends here for now. I've blades waiting to be forged."
-    shopkeeper_unfollow_dialogue: "Edward: I'll remain here. Return when you're ready to arm yourself."
-    incorrect_food_item_dialogue: "Edward: Wrong. Cooked meat. That is what heals."
-    full_health_dialogue: "Edward: I'm fine."
-    lost_distance: 50
-    stuck_dialogue: "Edward: Hnh. Something's blocking the way. I'll force a better route."
-    non_shopkeeper_lost_dialogue: "Edward: You're gone. The forge calls; I have work to return to."
-    shopkeeper_lost_dialogue: "Edward: Lost you. Find me here when you're ready. The forge can wait."
     glow: true
     spawn_radius: 100
     despawn_time: 600
-    item:
-      id: edwards_smithing_table
-      name: Edward's Smithing Table
-      lore:
-        - Hand this to Edward
-      custom_model_data: edwards_smithing_table
-      recipe:
-        shape:
-          - IBI
-          - BSB
-          - IBI
-        ingredients:
-          I: IRON_INGOT
-          B: IRON_BLOCK
-          S: SMITHING_TABLE
-    shop_icon:
-      material: IRON_SWORD
-      name: Buy weapons
-      lore:
-        - Buy swords, axes and more
-    sellgui_icon:
-      material: IRON_AXE
-      name: Sell items
-      lore:
-        - Sell weapons in one go
+    claim_type: item
+    items:
+      - edwards_smithing_table
+    claim_cost: 6200
+    unclaimed:
+      lost_distance: 50
+      interaction_dialogue: "Edward: Every weapon I have ever forged was made on that table. It went missing and I have not been able to finish a single blade since. Bring me a new one and I will have the finest weapons ready for you"
+      item_claim_dialogue: "Edward: Good."
+      incorrect_item_dialogue: "Edward: That is not the item I need. Please bring the one I requested."
+      money_claim_dialogue: "Edward: Deal."
+      insufficient_money_dialogue: "Edward: Not enough."
+      follow_dialogue: "Edward: Show me the way. A smith never knows where the next great weapon begins."
+      unfollow_dialogue: "Edward: The road ends here for now. I've blades waiting to be forged."
+      stuck_dialogue: "Edward: Hnh. Something's blocking the way. I'll force a better route."
+      lost_dialogue: "Edward: You're gone. The forge calls; I have work to return to."
+      heal_dialogue: "Edward: Appreciated."
+      incorrect_food_item_dialogue: "Edward: Wrong. Cooked meat. That is what heals."
+      full_health_dialogue: "Edward: I'm fine."
+      incorrect_food_item_when_full_health_dialogue: "Edward: Fine. And that is not food."
+      shop: weapons
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Edward
+        custom_model_data: null
+      shop_icon:
+        material: IRON_SWORD
+        name: Buy weapons
+        lore:
+          - Buy swords, axes and more
+        custom_model_data: null
+      sellgui_icon:
+        material: IRON_AXE
+        name: Sell items
+        lore:
+          - Sell weapons in one go
+        custom_model_data: null
+      item_icon:
+        material: ENCHANTED_BOOK
+        name: Edward's Smithing Table
+        lore:
+          - Left click to give Edward's Smithing Table to Edward
+          - Right click to view Edward's Smithing Table recipe
+        custom_model_data: edwards_smithing_table
+      money_icon:
+        material: GOLD_INGOT
+        name: Claim with money
+        lore:
+          - Claim Edward with <green>$6200</green>
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Edward follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Edward is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Edward stop following you
+        custom_model_data: null
+      interaction_menu:
+        20: interaction_icon
+        22: claim_action
+        24: follow_state
+    claimed:
+      lost_distance: 50
+      interaction_dialogue: "You return. Good. I have been busy at the forge — the selection is better than last time."
+      follow_dialogue: "Edward: Show me the way. A smith never knows where the next great weapon begins."
+      unfollow_dialogue: "Edward: I'll remain here. Return when you're ready to arm yourself."
+      stuck_dialogue: "Edward: Hnh. Something's blocking the way. I'll force a better route."
+      lost_dialogue: "Edward: Lost you. Find me here when you're ready. The forge can wait."
+      heal_dialogue: "Edward: Appreciated."
+      incorrect_food_item_dialogue: "Edward: Wrong. Cooked meat. That is what heals."
+      full_health_dialogue: "Edward: I'm fine."
+      incorrect_food_item_when_full_health_dialogue: "Edward: Already fine."
+      shop: weapons
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Edward
+        custom_model_data: null
+      shop_icon:
+        material: IRON_SWORD
+        name: Buy weapons
+        lore:
+          - Buy swords, axes and more
+        custom_model_data: null
+      sellgui_icon:
+        material: IRON_AXE
+        name: Sell items
+        lore:
+          - Sell weapons in one go
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Edward follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Edward is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Edward stop following you
+        custom_model_data: null
+      interaction_menu:
+        19: interaction_icon
+        21: shop_icon
+        23: sellgui_icon
+        25: follow_state
   rowena:
     name: Rowena
-    shop: armor
     skin_value: "ewogICJ0aW1lc3RhbXAiIDogMTc4NzEyNTMyNjE5OCwKICAicHJvZmlsZUlkIiA6ICI0OWIzODUyNDdhMWY0NTM3YjBmN2MwZTFmMTVjMTc2NCIsCiAgInByb2ZpbGVOYW1lIiA6ICJiY2QyMDMzYzYzZWM0YmY4IiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlL2UzMDEwNjljYWMxMDcwNTYyYWZjYTFjZWE2MTFhMTVkYTc3ZjU0ZDIwOTlkZmJiZGQ1OWIzMzg0MmJiY2NmNGUiCiAgICB9CiAgfQp9"
     skin_signature: "Mwyfw6+doePpRp6Poo/GQY7eESwK1W116hpd+ISNqP6DP7Oo5CBeMRVnCIijNU/XoMDgkyihbXF792DnvkK0mWubhS4qRlwxM9YA07iM2kyF+HBMX4+w7NpihgB+wiIIoyqkF5QN6ppKIl18m20jKM8EBsIuuY8CVluyccsbig3l1t+5toqWoVMdxPlr8DVvzxsyBOFX/pWrmFvwLpFdyT7CYRsrkWVCliXXndLfKAQXsIRFuRqxH5L/2fzlF/2TJ6F5mi4lN63qPtjzYf5zRoD1DEPIioe85LP+h1LkW4mECEtd1+RTcOKcOdUCr9gMQqlkH4vNRlpD78LBzPGdW2cmsn1HQg7DJ3cCD3t5uwbIPnyV4D+a0Ud1RKTldDwyY/CdAex7a8Gj04bl8jbsr/kGab4m71jz5BhPTzwiS90mbTZhbXkSBaFQNtO6tMtd+ZBkEvBcRwEqOEsI/MEQubtAoJBk0XUjWa4grRtDy/IzAvPRuj2F4VYeUErZcA3lgjk9wt4e1OP2D33gEMUwJ/ESbl375w0pKxYaypcnK+PRWth5hcyeQip+oJ/YQFD/qBQ28bndtFuo3ErRMag3zx4fyvveO3qMc0vywCoTCgL6oOLCmE1AKCun96rx83m6Vsy/cdk8erRkE3YzVTvPsruShbZCfNk1RLU9wkbGzDg="
     spawn_text: <gray><italic>Hm... I can smell smoke coming from a forge nearby</italic></gray>
-    interaction_dialogue: "Rowena: Without my bellows the blast furnace is useless and without the blast furnace I cannot smelt a thing. Craft me a new one and my stock is open to you"
-    correct_item_dialogue: "Rowena: Just what I needed! With these bellows, the furnace will roar again."
-    incorrect_item_dialogue: "Rowena: Oh dear, that won't do. Please fetch the item I asked for."
-    follow_dialogue: "Rowena: All right, dear, lead the way. There is always work to be found."
-    non_shopkeeper_unfollow_dialogue: "Rowena: I'll stop here, dear. The furnace won't tend itself."
-    shopkeeper_unfollow_dialogue: "Rowena: I'll stay here, dear. Come back when you need armor or protection."
-    incorrect_food_item_dialogue: "Rowena: Oh dear, that won't help at all. Bring me cooked meat, dear."
-    full_health_dialogue: "Rowena: Oh, you're sweet to worry, dear, but I'm feeling perfectly well!"
-    lost_distance: 50
-    stuck_dialogue: "Rowena: Oh, dear, this way is rather blocked. Let me find a safer path."
-    non_shopkeeper_lost_dialogue: "Rowena: Where have you gone, dear? I can't keep searching. Take care — I'll be on my way."
-    shopkeeper_lost_dialogue: "Rowena: Oh, I've lost sight of you, dear. Come and find me when you can; I'll wait right here."
     glow: true
     spawn_radius: 100
     despawn_time: 600
-    item:
-      id: rowenas_bellows
-      name: Rowena's Bellows
-      lore:
-        - Hand this to Rowena
-      custom_model_data: rowenas_bellows
-      recipe:
-        shape:
-          - LIL
-          - IBI
-          - LIL
-        ingredients:
-          L: LEATHER
-          I: IRON_INGOT
-          B: BLAST_FURNACE
-    shop_icon:
-      material: IRON_CHESTPLATE
-      name: Buy armor
-      lore:
-        - Buy armor and protection
-    sellgui_icon:
-      material: IRON_INGOT
-      name: Sell items
-      lore:
-        - Sell armor in one go
+    claim_type: item
+    items:
+      - rowenas_bellows
+    claim_cost: 3750
+    unclaimed:
+      lost_distance: 50
+      interaction_dialogue: "Rowena: Without my bellows the blast furnace is useless and without the blast furnace I cannot smelt a thing. Craft me a new one and my stock is open to you"
+      item_claim_dialogue: "Rowena: Oh, my bellows! How wonderful. The furnace can breathe again, dear. Thank you ever so much."
+      incorrect_item_dialogue: "Rowena: Oh dear, that won't do. Please fetch the item I asked for."
+      money_claim_dialogue: "Rowena: Oh, you have brought the full amount, dear. That's lovely. I shall take good care of our little arrangement."
+      insufficient_money_dialogue: "Rowena: Not quite enough yet, dear. Don't worry; bring the rest when you can, and we'll sort it out."
+      follow_dialogue: "Rowena: All right, dear, lead the way. There is always work to be found."
+      unfollow_dialogue: "Rowena: I'll stop here, dear. The furnace won't tend itself."
+      stuck_dialogue: "Rowena: Oh, dear, this way is rather blocked. Let me find a safer path."
+      lost_dialogue: "Rowena: Where have you gone, dear? I can't keep searching. Take care — I'll be on my way."
+      heal_dialogue: "Rowena: Oh, thank you, dear. That has put a little warmth back into me. How thoughtful!"
+      incorrect_food_item_dialogue: "Rowena: Oh dear, that won't help at all. Bring me cooked meat, dear."
+      full_health_dialogue: "Rowena: Oh, you're sweet to worry, dear, but I'm feeling perfectly well!"
+      incorrect_food_item_when_full_health_dialogue: "Rowena: That's very kind, dear, but I'm feeling perfectly well — and that isn't proper food. Do keep it."
+      shop: armor
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Rowena
+        custom_model_data: null
+      shop_icon:
+        material: IRON_CHESTPLATE
+        name: Buy armor
+        lore:
+          - Buy armor and protection
+        custom_model_data: null
+      sellgui_icon:
+        material: IRON_INGOT
+        name: Sell items
+        lore:
+          - Sell armor in one go
+        custom_model_data: null
+      item_icon:
+        material: ENCHANTED_BOOK
+        name: Rowena's Bellows
+        lore:
+          - Left click to give Rowena's Bellows to Rowena
+          - Right click to view Rowena's Bellows recipe
+        custom_model_data: rowenas_bellows
+      money_icon:
+        material: GOLD_INGOT
+        name: Claim with money
+        lore:
+          - Claim Rowena with <green>$3750</green>
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Rowena follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Rowena is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Rowena stop following you
+        custom_model_data: null
+      interaction_menu:
+        20: interaction_icon
+        22: claim_action
+        24: follow_state
+    claimed:
+      lost_distance: 50
+      interaction_dialogue: "You're back. Good. The forge is hot, the armor is ready, and I have no intention of letting either go to waste."
+      follow_dialogue: "Rowena: All right, dear, lead the way. There is always work to be found."
+      unfollow_dialogue: "Rowena: I'll stay here, dear. Come back when you need armor or protection."
+      stuck_dialogue: "Rowena: Oh, dear, this way is rather blocked. Let me find a safer path."
+      lost_dialogue: "Rowena: Oh, I've lost sight of you, dear. Come and find me when you can; I'll wait right here."
+      heal_dialogue: "Rowena: Oh, thank you, dear. That has put a little warmth back into me. How thoughtful!"
+      incorrect_food_item_dialogue: "Rowena: Oh dear, that won't help at all. Bring me cooked meat, dear."
+      full_health_dialogue: "Rowena: Oh, you're sweet to worry, dear, but I'm feeling perfectly well!"
+      incorrect_food_item_when_full_health_dialogue: "Rowena: I'm quite full of health already, dear, and that won't make a meal. Save it for another time."
+      shop: armor
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Rowena
+        custom_model_data: null
+      shop_icon:
+        material: IRON_CHESTPLATE
+        name: Buy armor
+        lore:
+          - Buy armor and protection
+        custom_model_data: null
+      sellgui_icon:
+        material: IRON_INGOT
+        name: Sell items
+        lore:
+          - Sell armor in one go
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Rowena follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Rowena is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Rowena stop following you
+        custom_model_data: null
+      interaction_menu:
+        19: interaction_icon
+        21: shop_icon
+        23: sellgui_icon
+        25: follow_state
   leo:
     name: Leo
-    shop: redstone
     skin_value: "ewogICJ0aW1lc3RhbXAiIDogMTYzNjE4MzE3MDYyNywKICAicHJvZmlsZUlkIiA6ICJmMTA0NzMxZjljYTU0NmI0OTkzNjM4NTlkZWY5N2NjNiIsCiAgInByb2ZpbGVOYW1lIiA6ICJ6aWFkODciLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMmYzYjcwNWM2MGI0M2QzOTM1YzRhYjVhYzgxMmRjYjhhZTBkZTVmNmYzNDRhYTViN2JjYTg2N2ZjMGJiOTIyNyIsCiAgICAgICJtZXRhZGF0YSIgOiB7CiAgICAgICAgIm1vZGVsIiA6ICJzbGltIgogICAgICB9CiAgICB9CiAgfQp9"
     skin_signature: "X+aYfonY+uuG+v4Gb0LMz0scJ5x1Dt3F4Y1sDQHoUoQVtjpcD+fMnbY0+KVCuKxVb8BsAFovBFsgFWG9E0Vw4O8pkuj1Um2q7Fh55aBZ/ggmukpysWJ6gZMPh/4nolFUR/mH4jxB36VTOHghlLM1IHpnpEx2z4/WkktCqXQOukQrExk7ufEh6UXYFE1rFMcJWxSpQLR/7xCeGpFtBoCvDF26eoWNdn7hGTc9179zwFebxadK5Al/XdnyZn1p/6e9hyckY+Rtbfe9V0Ke01v5kODQZkxNFTJbjHoA3GKjJO6Sso+l8muPZC1Vz00/wiyz9WlCegL40EWh8/1TSQ7Vej7sv4KKNzZEYMEpkU5qUf1DyymJ/cVJ+U2a/4zxrcpIhzgkI52bBAO5yvyhyv+Nw/4N7ZPOezE98DUocd4ryi8CiRMdHbljQQTDajYqrNP9G73aoP5suekQ2PAEeoAd52/v8PShpZIHLPzekzBT3Zsx3/QvwJH8zREVg9dGczHJj0da4Ljij/0Dtjs3FzALrkH5M6y+0kED9p3kElyXuEBFqF0gqLue+PKp+mnaeM4q8qYOFHBLyJaYusBfimfbuw87FVbUBCrOBiP0bCTr6P80wxoJ9z6noY874MeHgcBmOlqMo4h03YxTRiVu0JVM6eutfuMwqnwle1HR+VfoAP4="
     spawn_text: <gray><italic>Hm... I hear the faint clicking of redstone mechanisms nearby</italic></gray>
-    interaction_dialogue: "Leo: I cannot design a single circuit without my measuring compass. It is around here somewhere, or maybe it is not. Build me a new one and I will have every redstone component you could ever need"
-    correct_item_dialogue: "Leo: My measuring compass! Excellent. Now I can get those redstone circuits working precisely."
-    incorrect_item_dialogue: "Leo: No, that is not it. I need the right item before I can continue."
-    follow_dialogue: "Leo: Lead the way! I want to see what interesting mechanisms we might come across."
-    non_shopkeeper_unfollow_dialogue: "Leo: I'll stop following here. I've circuits to calculate and gadgets to test."
-    shopkeeper_unfollow_dialogue: "Leo: I'll wait here. Come back when you need redstone components."
-    incorrect_food_item_dialogue: "Leo: Input rejected. Valid healing input: cooked meat."
-    full_health_dialogue: "Leo: Health status: optimal. Healing unnecessary."
-    lost_distance: 50
-    stuck_dialogue: "Leo: Huh. Pathfinding error. Let's try a different route."
-    non_shopkeeper_lost_dialogue: "Leo: Signal lost. You're outside my range, so I'm rerouting to my next destination."
-    shopkeeper_lost_dialogue: "Leo: We've lost connection! Come back to this position when you're ready; I'll stay on standby."
     glow: true
     spawn_radius: 100
     despawn_time: 600
-    item:
-      id: leos_measuring_compass
-      name: Leo's Measuring Compass
-      lore:
-        - Hand this to Leo
-      custom_model_data: leos_measuring_compass
-      recipe:
-        shape:
-          - RTR
-          - TCT
-          - RTR
-        ingredients:
-          R: REDSTONE
-          T: REDSTONE_TORCH
-          C: COMPASS
-    shop_icon:
-      material: REDSTONE
-      name: Buy redstone
-      lore:
-        - Buy redstone components and supplies
-    sellgui_icon:
-      material: REDSTONE_TORCH
-      name: Sell items
-      lore:
-        - Sell redstone items in one go
+    claim_type: item
+    items:
+      - leos_measuring_compass
+    claim_cost: 3200
+    unclaimed:
+      lost_distance: 50
+      interaction_dialogue: "Leo: I cannot design a single circuit without my measuring compass. It is around here somewhere, or maybe it is not. Build me a new one and I will have every redstone component you could ever need"
+      item_claim_dialogue: "Leo: Compass retrieved. Calibration complete. Partnership protocol initialised."
+      incorrect_item_dialogue: "Leo: No, that is not it. I need the right item before I can continue."
+      money_claim_dialogue: "Leo: Transaction validated. Funds sufficient. Linking process complete."
+      insufficient_money_dialogue: "Leo: Error. Insufficient funds. Transaction rejected. Try again."
+      follow_dialogue: "Leo: Lead the way! I want to see what interesting mechanisms we might come across."
+      unfollow_dialogue: "Leo: I'll stop following here. I've circuits to calculate and gadgets to test."
+      stuck_dialogue: "Leo: Huh. Pathfinding error. Let's try a different route."
+      lost_dialogue: "Leo: Signal lost. You're outside my range, so I'm rerouting to my next destination."
+      heal_dialogue: "Leo: Fuel received. Health system restoring. Output efficiency increasing."
+      incorrect_food_item_dialogue: "Leo: Input rejected. Valid healing input: cooked meat."
+      full_health_dialogue: "Leo: Health status: optimal. Healing unnecessary."
+      incorrect_food_item_when_full_health_dialogue: "Leo: Health status: optimal. Invalid input. Item not accepted."
+      shop: redstone
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Leo
+        custom_model_data: null
+      shop_icon:
+        material: REDSTONE
+        name: Buy redstone
+        lore:
+          - Buy redstone components and supplies
+        custom_model_data: null
+      sellgui_icon:
+        material: REDSTONE_TORCH
+        name: Sell items
+        lore:
+          - Sell redstone items in one go
+        custom_model_data: null
+      item_icon:
+        material: ENCHANTED_BOOK
+        name: Leo's Measuring Compass
+        lore:
+          - Left click to give Leo's Measuring Compass to Leo
+          - Right click to view Leo's Measuring Compass recipe
+        custom_model_data: leos_measuring_compass
+      money_icon:
+        material: GOLD_INGOT
+        name: Claim with money
+        lore:
+          - Claim Leo with <green>$3200</green>
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Leo follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Leo is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Leo stop following you
+        custom_model_data: null
+      interaction_menu:
+        20: interaction_icon
+        22: claim_action
+        24: follow_state
+    claimed:
+      lost_distance: 50
+      interaction_dialogue: "Oh, it's you! Perfect timing — I restocked the redstone components just this morning. What are you building?"
+      follow_dialogue: "Leo: Lead the way! I want to see what interesting mechanisms we might come across."
+      unfollow_dialogue: "Leo: I'll wait here. Come back when you need redstone components."
+      stuck_dialogue: "Leo: Huh. Pathfinding error. Let's try a different route."
+      lost_dialogue: "Leo: We've lost connection! Come back to this position when you're ready; I'll stay on standby."
+      heal_dialogue: "Leo: Fuel received. Health system restoring. Output efficiency increasing."
+      incorrect_food_item_dialogue: "Leo: Input rejected. Valid healing input: cooked meat."
+      full_health_dialogue: "Leo: Health status: optimal. Healing unnecessary."
+      incorrect_food_item_when_full_health_dialogue: "Leo: Health at maximum. Invalid input detected. Item rejected."
+      shop: redstone
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Leo
+        custom_model_data: null
+      shop_icon:
+        material: REDSTONE
+        name: Buy redstone
+        lore:
+          - Buy redstone components and supplies
+        custom_model_data: null
+      sellgui_icon:
+        material: REDSTONE_TORCH
+        name: Sell items
+        lore:
+          - Sell redstone items in one go
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Leo follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Leo is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Leo stop following you
+        custom_model_data: null
+      interaction_menu:
+        19: interaction_icon
+        21: shop_icon
+        23: sellgui_icon
+        25: follow_state
   garrick:
     name: Garrick
-    shop: wood
     skin_value: "ewogICJ0aW1lc3RhbXAiIDogMTYxMjU4ODQ0NzM1NCwKICAicHJvZmlsZUlkIiA6ICI5OTdjZjFlMmY1NGQ0YzEyOWY2ZjU5ZTVlNjU1YjZmNyIsCiAgInByb2ZpbGVOYW1lIiA6ICJpbzEyIiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlLzMwMGIxMDhhMzBiYWYyYjAyYmYzZGI0OTJjY2U4MmM5MDJhZTQwNGVmN2VkYWQ5YTc4NzlhNmFiNmQ2ZDcxZDciCiAgICB9CiAgfQp9"
     skin_signature: "vR3Z26c2O8pgqzG/PId9Mby0ykepa/Ve7JbHi/6w/j4NMwMb7jQiVeXm32JbJMFYvx+j/ldUniq6FJgdAZiJ4DgVsHQfWDmzaw//nqvwNGOFGNNyi+I2xOFk62t+CghQIWMgcclnDv94ybR8bsN0zXqoAOQCQ5KrzGFdQ3i5y/Wups19SabZ5s/66bBFpme8ycK4vK4qoZfvGviBtFc15NX0dHAy0O6IWRy4TQhU0J2Rf5rx+3+ZbnFnTbOdk/x1K6BvcJd6qPkgoHQPisZ2DAbPBxgSTWhoHpCrzIC7koiRLIbHgsZRlskdjPAA+lNxCdTPB4OB5QqXnT2rzqio1rm9rEKHLpyV4IWrQ3ijB5A2EvoLyLB3jZm9jlJaCC6yLoNfddfp+7ENpakKwfcvMo/xFitoMdQsMOj0X1z4f19mThlW0EBERu39X8Nq6oPCBlJ249iOj/QJHtV8mgzWlrtevfT0h5cJw3yfcte50QiBS2n54a+nlhX/KRSliCv6bc0HR0Wf0Cb7Y8ZOtNWA4r+M/x5kbszosb9KfTB3nShaYJjTjrIbQU61Fi8bJVVxfCZDl+6Zpkmj10vZuJsUqustanY4/MTHj8NZl2wQK68dFLH6LMBhxyIKbqRue1AmTT5Zws7n4PdQuEAiMbCv2sJOeqTQ+IlryIma0bJdalM="
     spawn_text: <gray><italic>Hm... I hear the sound of an axe chopping wood nearby</italic></gray>
-    interaction_dialogue: "Garrick: Lost my hatchet, lost my work. Bring it back, and I will keep you stocked with wood."
-    correct_item_dialogue: "Garrick: There it is! You have my thanks, friend. I will not forget this."
-    incorrect_item_dialogue: "Garrick: No, that is not what I asked for. Try again and bring me the right item."
-    follow_dialogue: "Garrick: So, where are we headed, friend? Lead the way."
-    non_shopkeeper_unfollow_dialogue: "Garrick: Well, this is where we part ways. Thanks for the company, friend!"
-    shopkeeper_unfollow_dialogue: "Garrick: All right, I'll stay put here. Come back when you need wood or a good tool."
-    incorrect_food_item_dialogue: "Garrick: That's not the ticket, friend. Bring me some cooked meat."
-    full_health_dialogue: "Garrick: All good, friend! Not a scratch on me."
-    lost_distance: 50
-    stuck_dialogue: "Garrick: Well, this path's not cooperating, friend. I'll find another way!"
-    non_shopkeeper_lost_dialogue: "Garrick: Hey, friend, where'd you get to? I'll keep wandering — catch you later!"
-    shopkeeper_lost_dialogue: "Garrick: Lost you, friend! Come find me when you get a chance. I'll be here!"
     glow: true
     spawn_radius: 100
     despawn_time: 600
-    item:
-      id: garricks_hatchet
-      name: Garrick's Hatchet
-      lore:
-        - Hand this to Garrick
-      custom_model_data: garricks_hatchet
-      recipe:
-        shape:
-          - III
-          - IAI
-          - III
-        ingredients:
-          I: IRON_INGOT
-          A: IRON_AXE
-    shop_icon:
-      material: OAK_LOG
-      name: Buy wood
-      lore:
-        - Buy wood related items
-    sellgui_icon:
-      material: IRON_AXE
-      name: Sell items
-      lore:
-        - Sell wood items in one go
+    claim_type: item
+    items:
+      - garricks_hatchet
+    claim_cost: 3100
+    unclaimed:
+      lost_distance: 50
+      interaction_dialogue: "Garrick: Lost my hatchet, lost my work. Bring it back, and I will keep you stocked with wood."
+      item_claim_dialogue: "Garrick: My hatchet! That's a fine bit of work getting it back, friend. Now I can get back to the trees."
+      incorrect_item_dialogue: "Garrick: No, that is not what I asked for. Try again and bring me the right item."
+      money_claim_dialogue: "Garrick: That's the lot? Fair enough, friend. Deal's made — let's get you stocked up."
+      insufficient_money_dialogue: "Garrick: You're a little short, friend. No worries; gather the rest and come find me again."
+      follow_dialogue: "Garrick: So, where are we headed, friend? Lead the way."
+      unfollow_dialogue: "Garrick: Well, this is where we part ways. Thanks for the company, friend!"
+      stuck_dialogue: "Garrick: Well, this path's not cooperating, friend. I'll find another way!"
+      lost_dialogue: "Garrick: Hey, friend, where'd you get to? I'll keep wandering — catch you later!"
+      heal_dialogue: "Garrick: Ah, just what I needed. Thanks, friend — chopping wood takes a fair bit out of you."
+      incorrect_food_item_dialogue: "Garrick: That's not the ticket, friend. Bring me some cooked meat."
+      full_health_dialogue: "Garrick: All good, friend! Not a scratch on me."
+      incorrect_food_item_when_full_health_dialogue: "Garrick: I'm right as rain already, friend, and that isn't a proper bite to eat. Hang on to it."
+      shop: wood
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Garrick
+        custom_model_data: null
+      shop_icon:
+        material: OAK_LOG
+        name: Buy wood
+        lore:
+          - Buy wood related items
+        custom_model_data: null
+      sellgui_icon:
+        material: IRON_AXE
+        name: Sell items
+        lore:
+          - Sell wood items in one go
+        custom_model_data: null
+      item_icon:
+        material: ENCHANTED_BOOK
+        name: Garrick's Hatchet
+        lore:
+          - Left click to give Garrick's Hatchet to Garrick
+          - Right click to view Garrick's Hatchet recipe
+        custom_model_data: garricks_hatchet
+      money_icon:
+        material: GOLD_INGOT
+        name: Claim with money
+        lore:
+          - Claim Garrick with <green>$3100</green>
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Garrick follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Garrick is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Garrick stop following you
+        custom_model_data: null
+      interaction_menu:
+        20: interaction_icon
+        22: claim_action
+        24: follow_state
+    claimed:
+      lost_distance: 50
+      interaction_dialogue: "Back again? Need wood? You know where to find me."
+      follow_dialogue: "Garrick: So, where are we headed, friend? Lead the way."
+      unfollow_dialogue: "Garrick: All right, I'll stay put here. Come back when you need wood or a good tool."
+      stuck_dialogue: "Garrick: Well, this path's not cooperating, friend. I'll find another way!"
+      lost_dialogue: "Garrick: Lost you, friend! Come find me when you get a chance. I'll be here!"
+      heal_dialogue: "Garrick: Ah, just what I needed. Thanks, friend — chopping wood takes a fair bit out of you."
+      incorrect_food_item_dialogue: "Garrick: That's not the ticket, friend. Bring me some cooked meat."
+      full_health_dialogue: "Garrick: All good, friend! Not a scratch on me."
+      incorrect_food_item_when_full_health_dialogue: "Garrick: I'm already feeling great, friend, and that's not food I'd want. Save it."
+      shop: wood
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Garrick
+        custom_model_data: null
+      shop_icon:
+        material: OAK_LOG
+        name: Buy wood
+        lore:
+          - Buy wood related items
+        custom_model_data: null
+      sellgui_icon:
+        material: IRON_AXE
+        name: Sell items
+        lore:
+          - Sell wood items in one go
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Garrick follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Garrick is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Garrick stop following you
+        custom_model_data: null
+      interaction_menu:
+        19: interaction_icon
+        21: shop_icon
+        23: sellgui_icon
+        25: follow_state
   luna:
     name: Luna
-    shop: potions
     skin_value: "ewogICJ0aW1lc3RhbXAiIDogMTc3MTE1Mjk0NTQ4MywKICAicHJvZmlsZUlkIiA6ICJiZmQ3MjMxMGNmYWY0Yjc5OTNlYzhiYzU3ODg3YzU5ZCIsCiAgInByb2ZpbGVOYW1lIiA6ICJBbHBoYVNwQW0iLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMThlY2U1ZDk3OWM2YTQ5MTNjOTE2MzgxMTFiMGFjZmE3YmVjOWNkYjQ2MjE4NTIwNmY3NmU0MThlNzE2MTk3IiwKICAgICAgIm1ldGFkYXRhIiA6IHsKICAgICAgICAibW9kZWwiIDogInNsaW0iCiAgICAgIH0KICAgIH0KICB9Cn0="
     skin_signature: "SQiu3mTF/CN8DXEvNMzVlZ6bm3J/2dnoLX2U1gEMIrhdrV0WZJTjRTrJPzNoabGCa95mHazaYRCN8Na9qwJw68q5jpPMr54OKh0x9k2ibm47ot44EkpslSA+bILYCe98h0k/L45EZ6rw4DSrNT6g4G6iDmhX87KrKkvDsSgQKiu/MOoY7Ts6fo8I3/Fd/+0haD/ndC+Psw7cYszRbDfjAihBnbWQKikSH/eKI1rkqmju5xh9lkG2EDPFMOKK9V02fmCp2mX270VWnI5GtoBMBFcV5u6u+wZmXiX5zN+pVyiqP6TXSUd2p0WUhic3CeMKU8JXParXjirfTjFUS37A/TAshWwK2Q0fgApNQn+7KGLR/oNtDz238R3ATpVk6KUee4VEZhwpoytntOdPuj+47zIo5JRpFxHSnBlbvKZEDOji47jnuomUFakKuUZpWfxovHM7qpD1vgri0T4axeJwYmyt4UkHQXQVOLA6IjdubjSprQvZNRjREeBRGsXIC3nZev2cWzmGWOHLQDpG5Q/hDnmzpNUqeI24vTfmuBcw4aqK4ZtTY0lsYCe/tXw731UfA0+C/ZyjzJeAnEqPM4eDlY4AtbAFDEqjbQjhKtQDF8MbtmRcfvzD57QqQBrooaPsY2fgYCj7ISF0a84v2Hs8WKr09G0psdGMmxdS6pMxt0E="
     spawn_text: <gray><italic>Hm... I catch the scent of a strange potion brewing nearby</italic></gray>
-    interaction_dialogue: "Luna: My brewing stand vanished one night and without it every potion I know is stuck in my head with nowhere to go. Bring me a new one and I will brew anything you need"
-    correct_item_dialogue: "Luna: My brewing stand! Wonderful. Now, what potion shall we prepare first?"
-    incorrect_item_dialogue: "Luna: That isn't what I need, dear. Please bring the item I asked for."
-    follow_dialogue: "Luna: Of course, dear. Lead the way; perhaps we will find something useful for my brews."
-    non_shopkeeper_unfollow_dialogue: "Luna: I'll stay here no longer. There are potions to prepare and herbs to tend."
-    shopkeeper_unfollow_dialogue: "Luna: I'll remain here, dear. Come back when you need potions or brewing supplies."
-    incorrect_food_item_dialogue: "Luna: Oh, dear, that won't restore my strength. Cooked meat would help far more."
-    full_health_dialogue: "Luna: Oh, thank you... but I'm quite well already."
-    lost_distance: 50
-    stuck_dialogue: "Luna: Oh, dear... something is keeping me from passing. I'll find another way."
-    non_shopkeeper_lost_dialogue: "Luna: Dear, you've drifted beyond my reach. I'll follow the quiet road onward."
-    shopkeeper_lost_dialogue: "Luna: Oh, dear, where have you gone? Seek me here when you're ready. I'll be waiting."
     glow: true
     spawn_radius: 100
     despawn_time: 600
-    item:
-      id: lunas_brewing_stand
-      name: Luna's Brewing Stand
-      lore:
-        - Hand this to Luna
-      custom_model_data: lunas_brewing_stand
-      recipe:
-        shape:
-          - BNB
-          - NSN
-          - BNB
-        ingredients:
-          B: BLAZE_POWDER
-          N: NETHER_WART
-          S: BREWING_STAND
-    shop_icon:
-      material: POTION
-      name: Buy potions
-      lore:
-        - Buy potions and brewing supplies
-    sellgui_icon:
-      material: GLASS_BOTTLE
-      name: Sell items
-      lore:
-        - Sell potions and ingredients in one go
+    claim_type: item
+    items:
+      - lunas_brewing_stand
+    claim_cost: 4600
+    unclaimed:
+      lost_distance: 50
+      interaction_dialogue: "Luna: My brewing stand vanished one night and without it every potion I know is stuck in my head with nowhere to go. Bring me a new one and I will brew anything you need"
+      item_claim_dialogue: "Luna: My brewing stand, dear! Oh, how I have missed it. Now, what shall we brew first?"
+      incorrect_item_dialogue: "Luna: That isn't what I need, dear. Please bring the item I asked for."
+      money_claim_dialogue: "Luna: Oh, how kind of you, dear. That is just right. I look forward to our time together."
+      insufficient_money_dialogue: "Luna: Oh, dear, you are just a little short. Come back when you have gathered a bit more."
+      follow_dialogue: "Luna: Of course, dear. Lead the way; perhaps we will find something useful for my brews."
+      unfollow_dialogue: "Luna: I'll stay here no longer. There are potions to prepare and herbs to tend."
+      stuck_dialogue: "Luna: Oh, dear... something is keeping me from passing. I'll find another way."
+      lost_dialogue: "Luna: Dear, you've drifted beyond my reach. I'll follow the quiet road onward."
+      heal_dialogue: "Luna: Oh, how sweet of you, dear. I feel much better already. Thank you."
+      incorrect_food_item_dialogue: "Luna: Oh, dear, that won't restore my strength. Cooked meat would help far more."
+      full_health_dialogue: "Luna: Oh, thank you... but I'm quite well already."
+      incorrect_food_item_when_full_health_dialogue: "Luna: Oh, dear, I am already quite well, and that is not really my sort of thing. Do keep it."
+      shop: potions
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Luna
+        custom_model_data: null
+      shop_icon:
+        material: POTION
+        name: Buy potions
+        lore:
+          - Buy potions and brewing supplies
+        custom_model_data: null
+      sellgui_icon:
+        material: GLASS_BOTTLE
+        name: Sell items
+        lore:
+          - Sell potions and ingredients in one go
+        custom_model_data: null
+      item_icon:
+        material: ENCHANTED_BOOK
+        name: Luna's Brewing Stand
+        lore:
+          - Left click to give Luna's Brewing Stand to Luna
+          - Right click to view Luna's Brewing Stand recipe
+        custom_model_data: lunas_brewing_stand
+      money_icon:
+        material: GOLD_INGOT
+        name: Claim with money
+        lore:
+          - Claim Luna with <green>$4600</green>
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Luna follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Luna is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Luna stop following you
+        custom_model_data: null
+      interaction_menu:
+        20: interaction_icon
+        22: claim_action
+        24: follow_state
+    claimed:
+      lost_distance: 50
+      interaction_dialogue: "I had a feeling you would return. Something has been brewing for you — come, take a look."
+      follow_dialogue: "Luna: Of course, dear. Lead the way; perhaps we will find something useful for my brews."
+      unfollow_dialogue: "Luna: I'll remain here, dear. Come back when you need potions or brewing supplies."
+      stuck_dialogue: "Luna: Oh, dear... something is keeping me from passing. I'll find another way."
+      lost_dialogue: "Luna: Oh, dear, where have you gone? Seek me here when you're ready. I'll be waiting."
+      heal_dialogue: "Luna: Oh, how sweet of you, dear. I feel much better already. Thank you."
+      incorrect_food_item_dialogue: "Luna: Oh, dear, that won't restore my strength. Cooked meat would help far more."
+      full_health_dialogue: "Luna: Oh, thank you... but I'm quite well already."
+      incorrect_food_item_when_full_health_dialogue: "Luna: Oh, I am perfectly fine, dear, and that is not quite a meal. Do keep it."
+      shop: potions
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Luna
+        custom_model_data: null
+      shop_icon:
+        material: POTION
+        name: Buy potions
+        lore:
+          - Buy potions and brewing supplies
+        custom_model_data: null
+      sellgui_icon:
+        material: GLASS_BOTTLE
+        name: Sell items
+        lore:
+          - Sell potions and ingredients in one go
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Luna follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Luna is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Luna stop following you
+        custom_model_data: null
+      interaction_menu:
+        19: interaction_icon
+        21: shop_icon
+        23: sellgui_icon
+        25: follow_state
   ash:
     name: Ash
-    shop: mob_drops
     skin_value: "ewogICJ0aW1lc3RhbXAiIDogMTcxNjE1ODE0NTA2MywKICAicHJvZmlsZUlkIiA6ICIyNDY1ODI2NWVjMjg0NTY4YTg3MDJkOTVlYzdlYTc4MyIsCiAgInByb2ZpbGVOYW1lIiA6ICJBcmdvc1oxMiIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS9jZTJhMjc3MWNiMmYyOGZlMDkzOGZiNTNhZjE1OGI3YmY2Nzk3YjNmYzc0MTdkNjRlZmQ3NDkyMDUzNzdmYzYzIiwKICAgICAgIm1ldGFkYXRhIiA6IHsKICAgICAgICAibW9kZWwiIDogInNsaW0iCiAgICAgIH0KICAgIH0KICB9Cn0="
     skin_signature: "gWCjrRwDSwRX8YFDwjXGKplDz7ZNvhiVSzM5SC4lcjUeg/oL9RjpWDFItZ7qwwMrAwZ+dcO1dNvW8lV13YrADOD5E2gEulqAKW8CnLwrbv6ZZkv6sjIFqVCuwQ2j3cEQCPYV0zz+kIQ3dnoDU2kkaTl/0N1h0gRcYvFCHbRlm/A7fblgqFt3aXu2K45/R6TXa49/U3oqCMlVnSvtbe7oe/5g87Mul6Qh8RcjviYl6pTFxtHON9etZBf7hFcmBtpnQG9pJXctm9OUfypKjAxrqOFUGpppkkilqIV8aaLgo7gFcNgkAvsLp62UnzpHAdY9wvLDPhaIo/vr4u5HcqwgAeW2oa81Fn25d84XRS4ytb9P5BsWm/sgI+jXg3jzccpueFiTp0uPj5hlK4cu43QhnNVHxonWFDT6Kl0sAP3qWlHzLjCaBW5UqnSt8QOWi4Wik2e0KtmYtsGEk95n8DzF7GcQs7KV9SS2L7uKtpd7bQQj2dmNf5/JBVHcdDtu88o9oPBSxeEt+ymcILoS+esJE7QoDwrIv+qifPMRUANPYW8H7PX1LwqQhAyiaT1p9/usvrwjz029op0aKQiUJaChI7uFIeGZwjUZbDsdRvMut6+hF87SgSsj4gMtdnC+V4yNhwd6OVk59v2q7BWUyY1dIQsUA03N+1O2oEM03OLNxLM="
     spawn_text: <gray><italic>Hm... I hear bones rattling somewhere nearby</italic></gray>
-    interaction_dialogue: "Ash: I do not hunt without my sword. It is out there somewhere and until I have it back I am not going anywhere. Bring it to me and everything I have collected is yours"
-    correct_item_dialogue: "Ash: My sword! Good. The hunt can continue, and I'll share the spoils with you."
-    incorrect_item_dialogue: "Ash: No. That is not what I asked for. Bring the right item, and be quick about it."
-    follow_dialogue: "Ash: Move out. Keep your eyes open; you never know what the trail will bring."
-    non_shopkeeper_unfollow_dialogue: "Ash: This is where we split. The trail calls, and I hunt alone from here."
-    shopkeeper_unfollow_dialogue: "Ash: I'll hold this spot. Come back when you need supplies for the hunt."
-    incorrect_food_item_dialogue: "Ash: Wrong item. Cooked meat."
-    full_health_dialogue: "Ash: I'm fine."
-    lost_distance: 50
-    stuck_dialogue: "Ash: Blocked. Finding another way."
-    non_shopkeeper_lost_dialogue: "Ash: Lost you. I'm moving on."
-    shopkeeper_lost_dialogue: "Ash: Can't see you. Find me here if you need me."
     glow: true
     spawn_radius: 100
     despawn_time: 600
-    item:
-      id: ashs_hunting_sword
-      name: Ash's Hunting Sword
-      lore:
-        - Hand this to Ash
-      custom_model_data: ashs_hunting_sword
-      recipe:
-        shape:
-          - IBI
-          - BSB
-          - IBI
-        ingredients:
-          I: IRON_INGOT
-          B: BONE
-          S: IRON_SWORD
-    shop_icon:
-      material: ROTTEN_FLESH
-      name: Buy mob drops
-      lore:
-        - Buy mob drops and loot
-    sellgui_icon:
-      material: BONE
-      name: Sell items
-      lore:
-        - Sell mob drops in one go
+    claim_type: item
+    items:
+      - ashs_hunting_sword
+    claim_cost: 2750
+    unclaimed:
+      lost_distance: 50
+      interaction_dialogue: "Ash: I do not hunt without my sword. It is out there somewhere and until I have it back I am not going anywhere. Bring it to me and everything I have collected is yours"
+      item_claim_dialogue: "Ash: My sword. The hunt resumes. Keep up."
+      incorrect_item_dialogue: "Ash: No. That is not what I asked for. Bring the right item, and be quick about it."
+      money_claim_dialogue: "Ash: Payment accepted. Let's move."
+      insufficient_money_dialogue: "Ash: Not enough. Come back when you have it."
+      follow_dialogue: "Ash: Move out. Keep your eyes open; you never know what the trail will bring."
+      unfollow_dialogue: "Ash: This is where we split. The trail calls, and I hunt alone from here."
+      stuck_dialogue: "Ash: Blocked. Finding another way."
+      lost_dialogue: "Ash: Lost you. I'm moving on."
+      heal_dialogue: "Ash: Good. Needed that."
+      incorrect_food_item_dialogue: "Ash: Wrong item. Cooked meat."
+      full_health_dialogue: "Ash: I'm fine."
+      incorrect_food_item_when_full_health_dialogue: "Ash: Already fine. Wrong item too."
+      shop: mob_drops
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Ash
+        custom_model_data: null
+      shop_icon:
+        material: ROTTEN_FLESH
+        name: Buy mob drops
+        lore:
+          - Buy mob drops and loot
+        custom_model_data: null
+      sellgui_icon:
+        material: BONE
+        name: Sell items
+        lore:
+          - Sell mob drops in one go
+        custom_model_data: null
+      item_icon:
+        material: ENCHANTED_BOOK
+        name: Ash's Hunting Sword
+        lore:
+          - Left click to give Ash's Hunting Sword to Ash
+          - Right click to view Ash's Hunting Sword recipe
+        custom_model_data: ashs_hunting_sword
+      money_icon:
+        material: GOLD_INGOT
+        name: Claim with money
+        lore:
+          - Claim Ash with <green>$2750</green>
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Ash follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Ash is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Ash stop following you
+        custom_model_data: null
+      interaction_menu:
+        20: interaction_icon
+        22: claim_action
+        24: follow_state
+    claimed:
+      lost_distance: 50
+      interaction_dialogue: "You're back. Been out hunting — brought in a better haul this time."
+      follow_dialogue: "Ash: Move out. Keep your eyes open; you never know what the trail will bring."
+      unfollow_dialogue: "Ash: I'll hold this spot. Come back when you need supplies for the hunt."
+      stuck_dialogue: "Ash: Blocked. Finding another way."
+      lost_dialogue: "Ash: Can't see you. Find me here if you need me."
+      heal_dialogue: "Ash: Good. Needed that."
+      incorrect_food_item_dialogue: "Ash: Wrong item. Cooked meat."
+      full_health_dialogue: "Ash: I'm fine."
+      incorrect_food_item_when_full_health_dialogue: "Ash: I'm fine. And that's not food."
+      shop: mob_drops
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Ash
+        custom_model_data: null
+      shop_icon:
+        material: ROTTEN_FLESH
+        name: Buy mob drops
+        lore:
+          - Buy mob drops and loot
+        custom_model_data: null
+      sellgui_icon:
+        material: BONE
+        name: Sell items
+        lore:
+          - Sell mob drops in one go
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Ash follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Ash is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Ash stop following you
+        custom_model_data: null
+      interaction_menu:
+        19: interaction_icon
+        21: shop_icon
+        23: sellgui_icon
+        25: follow_state
   nox:
     name: Nox
-    shop: spawners
     skin_value: "ewogICJ0aW1lc3RhbXAiIDogMTYxNTgzMDQ1MjczMCwKICAicHJvZmlsZUlkIiA6ICI3NzI3ZDM1NjY5Zjk0MTUxODAyM2Q2MmM2ODE3NTkxOCIsCiAgInByb2ZpbGVOYW1lIiA6ICJsaWJyYXJ5ZnJlYWsiLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMTRjYTQxZGFkMjFlYTIzMzJlNDg4NTAyOTlmYzg1ODk4NTM3ZDljM2Q4N2UzZDQ5NDU2MDJmODM0NDk3Njk5OSIKICAgIH0KICB9Cn0="
     skin_signature: "JrouHF+BYtNqIlMtTC12iJxZePtKE2I/ghBfvF0IyL3c/7y2e8ssp35OoFa5ZGfwNM8aR+Vd1CPdOSv+LPrfqUWv7DhOfWjZlMb08BKnTtsHgnZCBVt2k4fdvt5CeaWnxXM7opvgduCdgXp384U/qCN/XXlkAvSF9GUHnkTyLWb14T1Scn+9Hklid6Wo22vcRa/Msge/CJrXNAdV0DnGBFLRI3P9JWo2W8OiTPtkRzoTi/kJXZOX5392J4BgdIW0abSI4ikNJ9norWc0mIOw5a3RmZeOTEHNe4IqWxg9TBJxtw5hbgtgwlSq0zJB7am8fFREMIcz+jXP+dRQfcPzII6JT/IEo2+s1GWpahqL30v1zTt9hph6vi9yIaCodvzKsULbkSnBOL1U88YQJkZG1F4EPDni67IZ3aUQsQ4Tc0jZX7Incv28PAbolhgFEdZ9+GtA5l77DnsCrqQFJQcYOormLbiUqanVzACmh8Oj1z1XHQ2nEVLQd9mq42q01aPYa4dTWoZeAdFywDLmLIzGJAhdvU31IzDTQtIoZxQAzJdiOP8IH+Qe8Wcok9CrKH1DAbJ0v/1vGf8UjVrdfyj1VSAuaTj2qPWDdBYpYCBVn2g/KBu5hQJERND/y7osnVnKm1wM6UgSc+a2dNvGLtVPbAEkYCDzkPA1jm/PGc53G4c="
     spawn_text: <gray><italic>Hm... I think I see someone moving at the edge of the shadows nearby</italic></gray>
-    interaction_dialogue: "Nox: My Harvester is missing. Without it I cannot harness what lurks in the unknown. Find me a new one and we can do business"
-    correct_item_dialogue: "Nox: The Harvester! At last, I can resume my work with the forces of the unknown."
-    incorrect_item_dialogue: "Nox: Incorrect. Return with the item I requested, and ask no more."
-    follow_dialogue: "Nox: Proceed. I shall follow, though the shadows rarely reveal where they lead."
-    non_shopkeeper_unfollow_dialogue: "Nox: Go on without me. I must return to what waits beyond the veil."
-    shopkeeper_unfollow_dialogue: "Nox: I will remain here. Return when you seek wares from the unknown."
-    incorrect_food_item_dialogue: "Nox: That cannot sustain me. Only cooked meat restores what the shadows take."
-    full_health_dialogue: "Nox: The shadows have taken nothing more. I am whole."
-    lost_distance: 50
-    stuck_dialogue: "Nox: Hm. The path is sealed... I shall seek another passage."
-    non_shopkeeper_lost_dialogue: "Nox: Your presence fades beyond the veil. I return to the shadows."
-    shopkeeper_lost_dialogue: "Nox: You have vanished from my sight. Return to this place, and I shall be waiting in the dark."
     glow: true
     spawn_radius: 100
     despawn_time: 600
-    item:
-      id: noxs_harvester
-      name: Nox's Harvester
-      lore:
-        - Hand this to Nox
-      custom_model_data: noxs_harvester
-      recipe:
-        shape:
-          - GNG
-          - NSN
-          - GNG
-        ingredients:
-          G: GHAST_TEAR
-          N: NETHERITE_INGOT
-          S: NETHER_STAR
-    shop_icon:
-      material: SPAWNER
-      name: Buy spawners
-      lore:
-        - Buy mob spawners
-    sellgui_icon:
-      material: NETHER_STAR
-      name: Sell items
-      lore:
-        - Sell spawner related items in one go
+    claim_type: item
+    items:
+      - noxs_harvester
+    claim_cost: 15750
+    unclaimed:
+      lost_distance: 50
+      interaction_dialogue: "Nox: My Harvester is missing. Without it I cannot harness what lurks in the unknown. Find me a new one and we can do business"
+      item_claim_dialogue: "Nox: The Harvester returns. The veil has not closed upon my work after all. You have done well."
+      incorrect_item_dialogue: "Nox: Incorrect. Return with the item I requested, and ask no more."
+      money_claim_dialogue: "Nox: The required sum is yours to surrender. Very well; our paths shall now be bound by trade."
+      insufficient_money_dialogue: "Nox: The offering is incomplete. Gather what remains, then return when the amount is whole."
+      follow_dialogue: "Nox: Proceed. I shall follow, though the shadows rarely reveal where they lead."
+      unfollow_dialogue: "Nox: Go on without me. I must return to what waits beyond the veil."
+      stuck_dialogue: "Nox: Hm. The path is sealed... I shall seek another passage."
+      lost_dialogue: "Nox: Your presence fades beyond the veil. I return to the shadows."
+      heal_dialogue: "Nox: This nourishment steadies what the shadows have weakened. I accept your offering."
+      incorrect_food_item_dialogue: "Nox: That cannot sustain me. Only cooked meat restores what the shadows take."
+      full_health_dialogue: "Nox: The shadows have taken nothing more. I am whole."
+      incorrect_food_item_when_full_health_dialogue: "Nox: I am already whole, and this bears no strength within it. Take it away."
+      shop: spawners
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Nox
+        custom_model_data: null
+      shop_icon:
+        material: SPAWNER
+        name: Buy spawners
+        lore:
+          - Buy mob spawners
+        custom_model_data: null
+      sellgui_icon:
+        material: NETHER_STAR
+        name: Sell items
+        lore:
+          - Sell spawner related items in one go
+        custom_model_data: null
+      item_icon:
+        material: ENCHANTED_BOOK
+        name: Nox's Harvester
+        lore:
+          - Left click to give Nox's Harvester to Nox
+          - Right click to view Nox's Harvester recipe
+        custom_model_data: noxs_harvester
+      money_icon:
+        material: GOLD_INGOT
+        name: Claim with money
+        lore:
+          - Claim Nox with <green>$15750</green>
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Nox follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Nox is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Nox stop following you
+        custom_model_data: null
+      interaction_menu:
+        20: interaction_icon
+        22: claim_action
+        24: follow_state
+    claimed:
+      lost_distance: 50
+      interaction_dialogue: "Our paths cross once more. The unseen has much to offer those who know where to look. What brings you back?"
+      follow_dialogue: "Nox: Proceed. I shall follow, though the shadows rarely reveal where they lead."
+      unfollow_dialogue: "Nox: I will remain here. Return when you seek wares from the unknown."
+      stuck_dialogue: "Nox: Hm. The path is sealed... I shall seek another passage."
+      lost_dialogue: "Nox: You have vanished from my sight. Return to this place, and I shall be waiting in the dark."
+      heal_dialogue: "Nox: This nourishment steadies what the shadows have weakened. I accept your offering."
+      incorrect_food_item_dialogue: "Nox: That cannot sustain me. Only cooked meat restores what the shadows take."
+      full_health_dialogue: "Nox: The shadows have taken nothing more. I am whole."
+      incorrect_food_item_when_full_health_dialogue: "Nox: No more is needed. I am whole, and this offering is unfit."
+      shop: spawners
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Nox
+        custom_model_data: null
+      shop_icon:
+        material: SPAWNER
+        name: Buy spawners
+        lore:
+          - Buy mob spawners
+        custom_model_data: null
+      sellgui_icon:
+        material: NETHER_STAR
+        name: Sell items
+        lore:
+          - Sell spawner related items in one go
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Nox follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Nox is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Nox stop following you
+        custom_model_data: null
+      interaction_menu:
+        19: interaction_icon
+        21: shop_icon
+        23: sellgui_icon
+        25: follow_state
   lyra:
     name: Lyra
-    shop: decorative
     skin_value: "ewogICJ0aW1lc3RhbXAiIDogMTc4NzIwNzU2MjI0OCwKICAicHJvZmlsZUlkIiA6ICJmMTA0NzMxZjljYTU0NmI0OTkzNjM4NTlkZWY5N2NjNiIsCiAgInByb2ZpbGVOYW1lIiA6ICJ6aWFkODciLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNzA5OWY1N2FmM2Y3NzY4YjY4NmQ0OTc0NDY1NWVjYTYyYzA3YTAwOGVkZjA3Y2QxZTBkYjVjZTBkMzI4NDM0ZCIsCiAgICAgICJtZXRhZGF0YSIgOiB7CiAgICAgICAgIm1vZGVsIiA6ICJzbGltIgogICAgICB9CiAgICB9CiAgfQp9"
     skin_signature: "LDSt1hGBILFWxBb3i7hqcAgVtQWbXLj0iFOz74SLiQrc7hY9S/uQTXqTlKN+TZ1KL7doRngL1pBKAgRK/gACF1Q5OYjlRQ+o3B8wKYBn/IP4Boa3GBvHBXtXukK8MV7m2vY4+tWeqp7MOj/12hb3I9+E9eP77qvM4HWNJbOOhMnBukH+nuGR9acl2kcMqE4jd/QSswdtjdDNmMC8D/riIsZSITUD8u1Lur9+v7Ob4Sd3jPvZy6aH0o1MlTQekglVFkffDWWKHhM4/Dvd7bGeLmfnN9MFAj/QGE8WSlwgVkjt7AkFLsziGcCatOOf+FUcshol3xxyhODPsMYEhivcfvnfeiud706pT7AwxDGv0v+bbXqPDB8SbVMsxCdRK2fmM9HsHVPwboSJCQr3Jm2o6COk/qLw02bM+p7uEEDbBWbwOaKdaIzvaLWCaZHCNAFClqxDSV6ZGPiZM3690XE82ITj9T7HRYg8YpwwhFeGF8NMVYMFWSAyZ0Ua7msbFX2Z/X8+75NK6xJpjdFDICPlgTwJIx47gmWtzwAmB9tfsq89r29yTmUVrnWBUm5rmFOWAOFvPStDbWMkjMf6ERa3rbbSkKbtCVuvKKTFSpNagToTK6LpdwJmxPpn9vG0SP/mVemRZzFn7F1wHc5g55hnSrhGDfWbIoyNtkue8Ag0XzM="
     spawn_text: <gray><italic>Hm... Someone nearby seems to be carrying an unusual assortment of goods</italic></gray>
-    interaction_dialogue: "Lyra: I have been everywhere and brought back everything. Lost my spyglass somewhere along the way though. Piece one together and I will sell you things you would not find anywhere else"
-    correct_item_dialogue: "Lyra: My spyglass! Splendid. There are still so many distant wonders to discover."
-    incorrect_item_dialogue: "Lyra: Oh, not that! Please bring me the item I actually asked for."
-    follow_dialogue: "Lyra: Wonderful! Lead the way. Every journey hides something worth discovering."
-    non_shopkeeper_unfollow_dialogue: "Lyra: I'll wander on from here. There's always another horizon to chase."
-    shopkeeper_unfollow_dialogue: "Lyra: I'll wait here for a spell. Come back when you're ready for another discovery."
-    incorrect_food_item_dialogue: "Lyra: Oh, that's not a meal! A little cooked meat is what a weary traveler needs."
-    full_health_dialogue: "Lyra: Haha, I'm already in tip-top shape! Let's keep wandering!"
-    lost_distance: 50
-    stuck_dialogue: "Lyra: Ah, a little detour! Every journey has one — I'll find my way around."
-    non_shopkeeper_lost_dialogue: "Lyra: And my traveling companion has vanished! No matter; the road is calling me onward."
-    shopkeeper_lost_dialogue: "Lyra: Lost you along the way! Come find me here when you're ready; I've stories to share."
     glow: true
     spawn_radius: 100
     despawn_time: 600
-    item:
-      id: lyras_spyglass
-      name: Lyra's Spyglass
-      lore:
-        - Hand this to Lyra
-      custom_model_data: lyras_spyglass
-      recipe:
-        shape:
-          - ACA
-          - CSC
-          - ACA
-        ingredients:
-          A: AMETHYST_SHARD
-          C: COPPER_INGOT
-          S: SPYGLASS
-    shop_icon:
-      material: OAK_SAPLING
-      name: Buy decorative
-      lore:
-        - Buy saplings, corals, banner patterns and more
-    sellgui_icon:
-      material: TUBE_CORAL
-      name: Sell items
-      lore:
-        - Sell decorative items in one go
+    claim_type: item
+    items:
+      - lyras_spyglass
+    claim_cost: 3650
+    unclaimed:
+      lost_distance: 50
+      interaction_dialogue: "Lyra: I have been everywhere and brought back everything. Lost my spyglass somewhere along the way though. Piece one together and I will sell you things you would not find anywhere else"
+      item_claim_dialogue: "Lyra: My spyglass! Oh, now there is a sight worth celebrating! So many horizons left to discover together!"
+      incorrect_item_dialogue: "Lyra: Oh, not that! Please bring me the item I actually asked for."
+      money_claim_dialogue: "Lyra: Wonderful! You are as resourceful as a seasoned explorer! Let the adventure begin!"
+      insufficient_money_dialogue: "Lyra: Oh, just a little short! No matter — every great journey starts with gathering your supplies. Come back when you are ready!"
+      follow_dialogue: "Lyra: Wonderful! Lead the way. Every journey hides something worth discovering."
+      unfollow_dialogue: "Lyra: I'll wander on from here. There's always another horizon to chase."
+      stuck_dialogue: "Lyra: Ah, a little detour! Every journey has one — I'll find my way around."
+      lost_dialogue: "Lyra: And my traveling companion has vanished! No matter; the road is calling me onward."
+      heal_dialogue: "Lyra: Ooh, thank you! A well-fed traveler is a fast traveler. Onward!"
+      incorrect_food_item_dialogue: "Lyra: Oh, that's not a meal! A little cooked meat is what a weary traveler needs."
+      full_health_dialogue: "Lyra: Haha, I'm already in tip-top shape! Let's keep wandering!"
+      incorrect_food_item_when_full_health_dialogue: "Lyra: Haha, I am already in top form, and that is not even a proper meal! Save it for the road!"
+      shop: decorative
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Lyra
+        custom_model_data: null
+      shop_icon:
+        material: OAK_SAPLING
+        name: Buy decorative
+        lore:
+          - Buy saplings, corals, banner patterns and more
+        custom_model_data: null
+      sellgui_icon:
+        material: TUBE_CORAL
+        name: Sell items
+        lore:
+          - Sell decorative items in one go
+        custom_model_data: null
+      item_icon:
+        material: ENCHANTED_BOOK
+        name: Lyra's Spyglass
+        lore:
+          - Left click to give Lyra's Spyglass to Lyra
+          - Right click to view Lyra's Spyglass recipe
+        custom_model_data: lyras_spyglass
+      money_icon:
+        material: GOLD_INGOT
+        name: Claim with money
+        lore:
+          - Claim Lyra with <green>$3650</green>
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Lyra follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Lyra is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Lyra stop following you
+        custom_model_data: null
+      interaction_menu:
+        20: interaction_icon
+        22: claim_action
+        24: follow_state
+    claimed:
+      lost_distance: 50
+      interaction_dialogue: "Back already? Good — I picked up a few things on my last run. You have good timing."
+      follow_dialogue: "Lyra: Wonderful! Lead the way. Every journey hides something worth discovering."
+      unfollow_dialogue: "Lyra: I'll wait here for a spell. Come back when you're ready for another discovery."
+      stuck_dialogue: "Lyra: Ah, a little detour! Every journey has one — I'll find my way around."
+      lost_dialogue: "Lyra: Lost you along the way! Come find me here when you're ready; I've stories to share."
+      heal_dialogue: "Lyra: Ooh, thank you! A well-fed traveler is a fast traveler. Onward!"
+      incorrect_food_item_dialogue: "Lyra: Oh, that's not a meal! A little cooked meat is what a weary traveler needs."
+      full_health_dialogue: "Lyra: Haha, I'm already in tip-top shape! Let's keep wandering!"
+      incorrect_food_item_when_full_health_dialogue: "Lyra: I am already in tip-top shape, and that is decidedly not a meal! Keep it for yourself!"
+      shop: decorative
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Lyra
+        custom_model_data: null
+      shop_icon:
+        material: OAK_SAPLING
+        name: Buy decorative
+        lore:
+          - Buy saplings, corals, banner patterns and more
+        custom_model_data: null
+      sellgui_icon:
+        material: TUBE_CORAL
+        name: Sell items
+        lore:
+          - Sell decorative items in one go
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Lyra follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Lyra is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Lyra stop following you
+        custom_model_data: null
+      interaction_menu:
+        19: interaction_icon
+        21: shop_icon
+        23: sellgui_icon
+        25: follow_state
   flora:
     name: Flora
-    shop: dyes
     skin_value: "ewogICJ0aW1lc3RhbXAiIDogMTYxNDEwNTY0MDYwOSwKICAicHJvZmlsZUlkIiA6ICI5ZDEzZjcyMTcxM2E0N2U0OTAwZTMyZGVkNjBjNDY3MyIsCiAgInByb2ZpbGVOYW1lIiA6ICJUYWxvZGFvIiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlLzY2MDNmMDRmYzhjYzVjNDJjM2M3NTYxNGQ3YTFkOWNlYjMxOTFiZDU4NDk5ODNkMDg2NWM3ZTQ5ZjllMjk3MmIiLAogICAgICAibWV0YWRhdGEiIDogewogICAgICAgICJtb2RlbCIgOiAic2xpbSIKICAgICAgfQogICAgfQogIH0KfQ=="
     skin_signature: "XwOJn9etUedxaw0az0H53IUHM8sQQdRuCqOsGOqmyVyf1F+K19oMVRbrXpqqWgynXdD5WUn9xQIiIgUWA1zjCmdY/Evb9syd8URDcGJLm/zBjYahbhj124AaLcAXZTjbRsmrbwbhL/P9FgMT4zNEQijz3JMp7qLDGOzehiaulLOhRfYKOJ6Hh7295bnpugFnjCi7mMNlBqC1kXwIdexh1CaJ+jCbFPgn5MMxzpvj5wgqJFNJ0ZxKjxV9wfe/6DNJY3BUe6SNSctptJ8IuGn6Jkm6Nvq+b8QrOKcy9JeWjpsAiLB86F1GFRrpvlMijsk5/v0W07zZKspWOeE3gjLRysUIyQQ7KSUw9NTYfL+jrCHxLXmwN9SotI3r+TibYAfVoBVPNN3hD2kxgEtfkGNYRTYP4r3IHsEvy+e1h5rGOtsHakYSdlFyIc7JjlhADk2xlrb40lxf8aA3kP9NY+4cLwu7Yh8CNyi906L2bkgnQ15W7cnRCd1XpXpQhXlcrF5ea4sJ77md+/K7sydHDOWbWNaFW1lj9syQjfrvr6ParzSOxRjvYcc76kG3AILlqBau5mMgha/GrVbrqv7XHdNh+qyXrLXQDi72BvtMDIM1N+1c1CThbzstRyJmoxV94VSadXPBhsOvNHQdhINLRs/2MnBaozRKfgBRCjHXdX4aGZw="
     spawn_text: <gray><italic>Hm... I can smell fresh flowers blooming nearby</italic></gray>
-    interaction_dialogue: "Flora: My lavender went missing and without it I cannot feel at home. Find me a new one and everything I have gathered from the forest is yours"
-    correct_item_dialogue: "Flora: My lavender! Oh, how lovely. Now the forest feels a little more like home again."
-    incorrect_item_dialogue: "Flora: Oh, that isn't the one I need. Could you please find the right item?"
-    follow_dialogue: "Flora: Of course, dear. Let us wander a while; the forest always has something to share."
-    non_shopkeeper_unfollow_dialogue: "Flora: I'll stay here and let the forest guide me from now on."
-    shopkeeper_unfollow_dialogue: "Flora: I'll stay here, dear. Come back when you need something from the forest."
-    incorrect_food_item_dialogue: "Flora: Oh, that won't help, dear. I need cooked meat to recover."
-    full_health_dialogue: "Flora: That's so thoughtful, dear, but I'm feeling wonderfully healthy."
-    lost_distance: 50
-    stuck_dialogue: "Flora: Oh! These paths are a little tangled. I'll gently find my way through."
-    non_shopkeeper_lost_dialogue: "Flora: I can't see you now. I'll wander on and see what flowers the road has to offer."
-    shopkeeper_lost_dialogue: "Flora: Oh, where have you gone? Come find me when you can. I'll wait here among the blooms."
     glow: true
     spawn_radius: 100
     despawn_time: 600
-    item:
-      id: floras_lavender
-      name: Flora's Lavender
-      lore:
-        - Hand this to Flora
-      custom_model_data: floras_lavender
-      recipe:
-        shape:
-          - FIF
-          - IAI
-          - FIF
-        ingredients:
-          F: FEATHER
-          I: INK_SAC
-          A: ALLIUM
-    shop_icon:
-      material: ALLIUM
-      name: Buy flowers and dyes
-      lore:
-        - Buy flowers, ink and dyes
-    sellgui_icon:
-      material: INK_SAC
-      name: Sell items
-      lore:
-        - Sell flowers and dyes in one go
+    claim_type: item
+    items:
+      - floras_lavender
+    claim_cost: 2450
+    unclaimed:
+      lost_distance: 50
+      interaction_dialogue: "Flora: My lavender went missing and without it I cannot feel at home. Find me a new one and everything I have gathered from the forest is yours"
+      item_claim_dialogue: "Flora: My lavender! Oh, how lovely. I was beginning to miss its gentle scent. Thank you, dear."
+      incorrect_item_dialogue: "Flora: Oh, that isn't the one I need. Could you please find the right item?"
+      money_claim_dialogue: "Flora: Oh, you have enough, dear. That is wonderful! I shall be happy to share what the forest has given me."
+      insufficient_money_dialogue: "Flora: Oh, not quite yet, dear. Gather a little more, and come back when your purse is ready."
+      follow_dialogue: "Flora: Of course, dear. Let us wander a while; the forest always has something to share."
+      unfollow_dialogue: "Flora: I'll stay here and let the forest guide me from now on."
+      stuck_dialogue: "Flora: Oh! These paths are a little tangled. I'll gently find my way through."
+      lost_dialogue: "Flora: I can't see you now. I'll wander on and see what flowers the road has to offer."
+      heal_dialogue: "Flora: How kind of you, dear. That lovely meal has given me a little more strength. Thank you."
+      incorrect_food_item_dialogue: "Flora: Oh, that won't help, dear. I need cooked meat to recover."
+      full_health_dialogue: "Flora: That's so thoughtful, dear, but I'm feeling wonderfully healthy."
+      incorrect_food_item_when_full_health_dialogue: "Flora: I'm feeling wonderfully healthy already, dear, and that isn't food. Please keep it."
+      shop: dyes
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Flora
+        custom_model_data: null
+      shop_icon:
+        material: ALLIUM
+        name: Buy flowers and dyes
+        lore:
+          - Buy flowers, ink and dyes
+        custom_model_data: null
+      sellgui_icon:
+        material: INK_SAC
+        name: Sell items
+        lore:
+          - Sell flowers and dyes in one go
+        custom_model_data: null
+      item_icon:
+        material: ENCHANTED_BOOK
+        name: Flora's Lavender
+        lore:
+          - Left click to give Flora's Lavender to Flora
+          - Right click to view Flora's Lavender recipe
+        custom_model_data: floras_lavender
+      money_icon:
+        material: GOLD_INGOT
+        name: Claim with money
+        lore:
+          - Claim Flora with <green>$2450</green>
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Flora follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Flora is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Flora stop following you
+        custom_model_data: null
+      interaction_menu:
+        20: interaction_icon
+        22: claim_action
+        24: follow_state
+    claimed:
+      lost_distance: 50
+      interaction_dialogue: "Oh, welcome back! The flowers seem brighter when familiar faces return. What colours are calling to you today?"
+      follow_dialogue: "Flora: Of course, dear. Let us wander a while; the forest always has something to share."
+      unfollow_dialogue: "Flora: I'll stay here, dear. Come back when you need something from the forest."
+      stuck_dialogue: "Flora: Oh! These paths are a little tangled. I'll gently find my way through."
+      lost_dialogue: "Flora: Oh, where have you gone? Come find me when you can. I'll wait here among the blooms."
+      heal_dialogue: "Flora: How kind of you, dear. That lovely meal has given me a little more strength. Thank you."
+      incorrect_food_item_dialogue: "Flora: Oh, that won't help, dear. I need cooked meat to recover."
+      full_health_dialogue: "Flora: That's so thoughtful, dear, but I'm feeling wonderfully healthy."
+      incorrect_food_item_when_full_health_dialogue: "Flora: Oh, I'm already blooming with health, dear, and that isn't a meal. Save it for later."
+      shop: dyes
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Flora
+        custom_model_data: null
+      shop_icon:
+        material: ALLIUM
+        name: Buy flowers and dyes
+        lore:
+          - Buy flowers, ink and dyes
+        custom_model_data: null
+      sellgui_icon:
+        material: INK_SAC
+        name: Sell items
+        lore:
+          - Sell flowers and dyes in one go
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Flora follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Flora is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Flora stop following you
+        custom_model_data: null
+      interaction_menu:
+        19: interaction_icon
+        21: shop_icon
+        23: sellgui_icon
+        25: follow_state
   jasper:
     name: Jasper
-    shop: music
     skin_value: "ewogICJ0aW1lc3RhbXAiIDogMTc4NzI0MDMwNjE5NywKICAicHJvZmlsZUlkIiA6ICJkYTA1Y2Q3OWZkYjc0MDJlYTdjNjMzY2NkZmYzMDI4YyIsCiAgInByb2ZpbGVOYW1lIiA6ICJGZXJuYW5kMGFsMG5zMCIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS9jMTg0YjAxMjU3M2RlNDdjNDgyZGNhN2IzNDZjYzI1MmE4Njg5NTAzNWQ4MTkyZjE1MzkzMjBjYmM5ZTFiZGYwIiwKICAgICAgIm1ldGFkYXRhIiA6IHsKICAgICAgICAibW9kZWwiIDogInNsaW0iCiAgICAgIH0KICAgIH0KICB9Cn0="
     skin_signature: "tA920HsEjeGOPJiYwvyEzLxNLljreLEfnaGqm1cHrc/V0Wai7b9PTC8HV4CxFIdMZMKVUp7t+3n/uOhU7GL7IqXyoR77gPR0wGBNtRKlelz3JkXZLKorqvV6zIjw5lswLtNnu0nWQELjfRtLoA4Y7WCfcKDDSD3AmUdC+ETqs4H58/JXraHtc1O3AiHn6fkzWzN9dwqIIw/rPDAOiv9P1UPYMFvo1jV84cakCDsfcvklTBDPxLwLNqSsG7xvwIHe1/LwlkXbu8jyKRr+HLp8tOtdxx4skllnBbJkRZWvW9MnnPhGhUpka/oGH3MTFSoM9xi3YSjCvPySqaxK6bzF8GuM/snNaFVfi8cj7r0/sQmQnm1ewvWb750J8Hj0uJnetqYtzX7H6GfOUJeOmFOLvsvGLluaYudG+vj4IDgzQdUD9RjesBUyFLu8AhZyESuvf0SgYp1XJtCprk2+8Bm5Aq8CkqlO1juu9+hefdwBDnjUMhk/uHm7zWlTa4WIAwxrPCyi0GXsgrgcRgAfQwvb5MG7iJfrFC3RTmI6a5onPy6j2u7rtgERoHmUWlRkhGV1xzjhNU/gRMoKKJmhZV0s/HPZAdUlA2UfOlFFqxaEnRzmmhG3ap1rC+fXMjvcly8VgvC4E+kvXLS8VBWMO6DggQNvdLaIB4ipjCEpaMua1AE="
     spawn_text: <gray><italic>Hm... I hear a faint tune drifting from somewhere nearby</italic></gray>
-    interaction_dialogue: "Jasper: A disc collector without a record player is just a man holding circles. Mine broke and I have not been the same since. Build me a new one and I will let you browse the collection"
-    correct_item_dialogue: "Jasper: My record player! Now that's music to my ears. Let's hear what treasures you've brought."
-    incorrect_item_dialogue: "Jasper: Hmm, no. That is not the item I requested. Give it another try."
-    follow_dialogue: "Jasper: All right, mate! Lead on; maybe we will find somewhere with a good tune."
-    non_shopkeeper_unfollow_dialogue: "Jasper: I'll stop here for now. I've records to find and melodies to chase."
-    shopkeeper_unfollow_dialogue: "Jasper: I'll stay here, mate. Come back when you're ready to browse my collection."
-    incorrect_food_item_dialogue: "Jasper: Ah, mate, that's not the stuff. Bring me cooked meat and we'll be right."
-    full_health_dialogue: "Jasper: Nah, I'm right as rain, mate. All good!"
-    lost_distance: 50
-    stuck_dialogue: "Jasper: Ah, bit of a traffic jam, mate. I'll find another way through."
-    non_shopkeeper_lost_dialogue: "Jasper: Hey, mate, you've wandered off. I'll roll on to the next stop — catch you around."
-    shopkeeper_lost_dialogue: "Jasper: Lost you, mate. Come find me when you're ready; I'll be hanging around here."
     glow: true
     spawn_radius: 100
     despawn_time: 600
-    item:
-      id: jaspers_record_player
-      name: Jasper's Record Player
-      lore:
-        - Hand this to Jasper
-      custom_model_data: jaspers_record_player
-      recipe:
-        shape:
-          - WDW
-          - DJD
-          - WDW
-        ingredients:
-          W: OAK_PLANKS
-          D: MUSIC_DISC_13
-          J: JUKEBOX
-    shop_icon:
-      material: MUSIC_DISC_13
-      name: Buy music discs
-      lore:
-        - Buy all kinds of music discs
-    sellgui_icon:
-      material: JUKEBOX
-      name: Sell items
-      lore:
-        - Sell music discs in one go
+    claim_type: item
+    items:
+      - jaspers_record_player
+    claim_cost: 5750
+    unclaimed:
+      lost_distance: 50
+      interaction_dialogue: "Jasper: A disc collector without a record player is just a man holding circles. Mine broke and I have not been the same since. Build me a new one and I will let you browse the collection"
+      item_claim_dialogue: "Jasper: My record player, mate! You legend! Now we are really in business — let's get some music going!"
+      incorrect_item_dialogue: "Jasper: Hmm, no. That is not the item I requested. Give it another try."
+      money_claim_dialogue: "Jasper: Beauty, mate! That is exactly right. Reckon we are going to get along just fine!"
+      insufficient_money_dialogue: "Jasper: Ah, mate, just a little short. No stress — save up a bit more and come back around!"
+      follow_dialogue: "Jasper: All right, mate! Lead on; maybe we will find somewhere with a good tune."
+      unfollow_dialogue: "Jasper: I'll stop here for now. I've records to find and melodies to chase."
+      stuck_dialogue: "Jasper: Ah, bit of a traffic jam, mate. I'll find another way through."
+      lost_dialogue: "Jasper: Hey, mate, you've wandered off. I'll roll on to the next stop — catch you around."
+      heal_dialogue: "Jasper: Cheers, mate! That hit the spot. Now I am ready to keep the tunes rolling!"
+      incorrect_food_item_dialogue: "Jasper: Ah, mate, that's not the stuff. Bring me cooked meat and we'll be right."
+      full_health_dialogue: "Jasper: Nah, I'm right as rain, mate. All good!"
+      incorrect_food_item_when_full_health_dialogue: "Jasper: Nah, I am right as rain already, mate, and that is not even a meal. Keep it!"
+      shop: music
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Jasper
+        custom_model_data: null
+      shop_icon:
+        material: MUSIC_DISC_13
+        name: Buy music discs
+        lore:
+          - Buy all kinds of music discs
+        custom_model_data: null
+      sellgui_icon:
+        material: JUKEBOX
+        name: Sell items
+        lore:
+          - Sell music discs in one go
+        custom_model_data: null
+      item_icon:
+        material: ENCHANTED_BOOK
+        name: Jasper's Record Player
+        lore:
+          - Left click to give Jasper's Record Player to Jasper
+          - Right click to view Jasper's Record Player recipe
+        custom_model_data: jaspers_record_player
+      money_icon:
+        material: GOLD_INGOT
+        name: Claim with money
+        lore:
+          - Claim Jasper with <green>$5750</green>
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Jasper follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Jasper is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Jasper stop following you
+        custom_model_data: null
+      interaction_menu:
+        20: interaction_icon
+        22: claim_action
+        24: follow_state
+    claimed:
+      lost_distance: 50
+      interaction_dialogue: "Glad you came back. Found something new for the collection since you were last here."
+      follow_dialogue: "Jasper: All right, mate! Lead on; maybe we will find somewhere with a good tune."
+      unfollow_dialogue: "Jasper: I'll stay here, mate. Come back when you're ready to browse my collection."
+      stuck_dialogue: "Jasper: Ah, bit of a traffic jam, mate. I'll find another way through."
+      lost_dialogue: "Jasper: Lost you, mate. Come find me when you're ready; I'll be hanging around here."
+      heal_dialogue: "Jasper: Cheers, mate! That hit the spot. Now I am ready to keep the tunes rolling!"
+      incorrect_food_item_dialogue: "Jasper: Ah, mate, that's not the stuff. Bring me cooked meat and we'll be right."
+      full_health_dialogue: "Jasper: Nah, I'm right as rain, mate. All good!"
+      incorrect_food_item_when_full_health_dialogue: "Jasper: I am already all good, mate, and that is not food. Save it!"
+      shop: music
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Jasper
+        custom_model_data: null
+      shop_icon:
+        material: MUSIC_DISC_13
+        name: Buy music discs
+        lore:
+          - Buy all kinds of music discs
+        custom_model_data: null
+      sellgui_icon:
+        material: JUKEBOX
+        name: Sell items
+        lore:
+          - Sell music discs in one go
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Jasper follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Jasper is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Jasper stop following you
+        custom_model_data: null
+      interaction_menu:
+        19: interaction_icon
+        21: shop_icon
+        23: sellgui_icon
+        25: follow_state
   rufus:
     name: Rufus
-    shop: storage
     skin_value: "ewogICJ0aW1lc3RhbXAiIDogMTc3NzA0NTgxMjI5NCwKICAicHJvZmlsZUlkIiA6ICI2MzA1MDhmN2YyODg0N2E1OTA0ZTk2Mjc3NmFjM2ExMyIsCiAgInByb2ZpbGVOYW1lIiA6ICJkeWxhbmNhdHMiLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZTFlMDkyZjFmYjg2MzI1MjFkZDdlZTBkNzZlM2Q2ZGE5OTY0NTUwZDVhNWMzMjhhYTA4M2Q4ZDdmMTY4NTQ2MiIKICAgIH0KICB9Cn0="
     skin_signature: "yA6p5DlDk5KKzbEydnzZtuVkCygaP181wHjip46mqQr2drf56CvlqIv4RCQ8cU5iYtt1ce8atoS09oWFIlL8SGokqv7NxW7rk08h43yLBxmeaJH06jB7j7v4hqRTmXmefmcbr+ab9PxBGOa1MMWiwWD3KqQVWqhnWdSvJgOcokusQOG0SwST5Vwy0fmOJrBT0qR8l8mWJVq8JZoMMwt82T916//JQwuW9eGA7CQjco66JrUJVKr3lSZdl3Wt7hkh7amnpP2BVjaJZMRfCLTtg3KZVE27RkKcKcKgYUmrt5qyePTtM2xEOZg4EYnzzdKEy0YUTpKbHfdXUVZfQW/fxXyj2q0FXlpVnubq+jS0N59kmdn9kacxQNIvMa/kO2td8gnkM4GvN46rm8fhgpY8C2qGKaSZ96CyXhFzvKiRVCR+Y/K32238wA47Gh6Y1Y0UtDZJpb9FWqmUant/4zrkbcmXhSBrvKK1XkCFOA8GQ4Wq9vv5GR/m5tKJA4X7O3D7Q60HIS+ewuxCrlzHpIoLRZq3i7TqKnT7s8jC1IiF72UgzUf3NVFSZKzmEJt//NtJ30dYDzNZAdcBvwJTny8JQZEH6jili7aA7+rXXfQDh/ESlVvZPZ1RJQi2iqmO8MGbAdWaP2/v0yCplhmUQAkNNn0Y4miu/pER46qn08VAR6A="
     spawn_text: <gray><italic>Hm... I hear wooden crates clattering nearby</italic></gray>
-    interaction_dialogue: "Rufus: My barrel went missing and without it I have nowhere to put anything. Find me a new one and I will have every storage solution you could ever need"
-    correct_item_dialogue: "Rufus: A barrel! Perfect. Now there's room for everything, and plenty more besides."
-    incorrect_item_dialogue: "Rufus: That won't work, mate. Bring me the item I asked for, and we'll be sorted."
-    follow_dialogue: "Rufus: Right behind you, mate. Let us see if we can find something worth storing."
-    non_shopkeeper_unfollow_dialogue: "Rufus: I'll stop here, mate. Need to get back to sorting my stock."
-    shopkeeper_unfollow_dialogue: "Rufus: I'll stay put, mate. Come back when you need somewhere to stash your goods."
-    incorrect_food_item_dialogue: "Rufus: That won't cut it, mate. I need cooked meat, proper food."
-    full_health_dialogue: "Rufus: I'm right, mate. No need for that."
-    lost_distance: 50
-    stuck_dialogue: "Rufus: Aw, come on... something's in the way. I'll squeeze through somehow."
-    non_shopkeeper_lost_dialogue: "Rufus: Mate? Where'd you go? Ah, never mind — I'll lug this stuff somewhere else."
-    shopkeeper_lost_dialogue: "Rufus: Oi, mate, lost track of you! Come find me here. I'll try not to lose my place!"
     glow: true
     spawn_radius: 100
     despawn_time: 600
-    item:
-      id: rufuss_barrel
-      name: Rufus's Barrel
-      lore:
-        - Hand this to Rufus
-      custom_model_data: rufuss_barrel
-      recipe:
-        shape:
-          - PSP
-          - SBS
-          - PSP
-        ingredients:
-          P: OAK_PLANKS
-          S: OAK_SLAB
-          B: BARREL
-    shop_icon:
-      material: CHEST
-      name: Buy storage
-      lore:
-        - Buy chests, barrels, shulker boxes and more
-    sellgui_icon:
-      material: BARREL
-      name: Sell items
-      lore:
-        - Sell storage items in one go
+    claim_type: item
+    items:
+      - rufuss_barrel
+    claim_cost: 2100
+    unclaimed:
+      lost_distance: 50
+      interaction_dialogue: "Rufus: My barrel went missing and without it I have nowhere to put anything. Find me a new one and I will have every storage solution you could ever need"
+      item_claim_dialogue: "Rufus: My barrel! That's sorted, mate. Now I can get everything stacked and stored where it belongs. Good on ya."
+      incorrect_item_dialogue: "Rufus: That won't work, mate. Bring me the item I asked for, and we'll be sorted."
+      money_claim_dialogue: "Rufus: Full amount, no fuss. Deal's on, mate — I'll make sure you've got somewhere for all your gear."
+      insufficient_money_dialogue: "Rufus: Ah, you're a bit short, mate. Come back with the rest and we'll get it sorted."
+      follow_dialogue: "Rufus: Right behind you, mate. Let us see if we can find something worth storing."
+      unfollow_dialogue: "Rufus: I'll stop here, mate. Need to get back to sorting my stock."
+      stuck_dialogue: "Rufus: Aw, come on... something's in the way. I'll squeeze through somehow."
+      lost_dialogue: "Rufus: Mate? Where'd you go? Ah, never mind — I'll lug this stuff somewhere else."
+      heal_dialogue: "Rufus: Cheers, mate. That'll keep me going — can't organise a warehouse on an empty stomach."
+      incorrect_food_item_dialogue: "Rufus: That won't cut it, mate. I need cooked meat, proper food."
+      full_health_dialogue: "Rufus: I'm right, mate. No need for that."
+      incorrect_food_item_when_full_health_dialogue: "Rufus: I'm already right as rain, mate, and that's not proper food anyway. Keep it."
+      shop: storage
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Rufus
+        custom_model_data: null
+      shop_icon:
+        material: CHEST
+        name: Buy storage
+        lore:
+          - Buy chests, barrels, shulker boxes and more
+        custom_model_data: null
+      sellgui_icon:
+        material: BARREL
+        name: Sell items
+        lore:
+          - Sell storage items in one go
+        custom_model_data: null
+      item_icon:
+        material: ENCHANTED_BOOK
+        name: Rufus's Barrel
+        lore:
+          - Left click to give Rufus's Barrel to Rufus
+          - Right click to view Rufus's Barrel recipe
+        custom_model_data: rufuss_barrel
+      money_icon:
+        material: GOLD_INGOT
+        name: Claim with money
+        lore:
+          - Claim Rufus with <green>$2100</green>
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Rufus follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Rufus is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Rufus stop following you
+        custom_model_data: null
+      interaction_menu:
+        20: interaction_icon
+        22: claim_action
+        24: follow_state
+    claimed:
+      lost_distance: 50
+      interaction_dialogue: "Back again, eh? Well, there's always something that needs storing. Let's see what I can do for you."
+      follow_dialogue: "Rufus: Right behind you, mate. Let us see if we can find something worth storing."
+      unfollow_dialogue: "Rufus: I'll stay put, mate. Come back when you need somewhere to stash your goods."
+      stuck_dialogue: "Rufus: Aw, come on... something's in the way. I'll squeeze through somehow."
+      lost_dialogue: "Rufus: Oi, mate, lost track of you! Come find me here. I'll try not to lose my place!"
+      heal_dialogue: "Rufus: Cheers, mate. That'll keep me going — can't organise a warehouse on an empty stomach."
+      incorrect_food_item_dialogue: "Rufus: That won't cut it, mate. I need cooked meat, proper food."
+      full_health_dialogue: "Rufus: I'm right, mate. No need for that."
+      incorrect_food_item_when_full_health_dialogue: "Rufus: I'm feeling tip-top already, mate, and that isn't a meal. Save it for later."
+      shop: storage
+      interaction_icon:
+        material: PAPER
+        name: Talk
+        lore:
+          - Talk to Rufus
+        custom_model_data: null
+      shop_icon:
+        material: CHEST
+        name: Buy storage
+        lore:
+          - Buy chests, barrels, shulker boxes and more
+        custom_model_data: null
+      sellgui_icon:
+        material: BARREL
+        name: Sell items
+        lore:
+          - Sell storage items in one go
+        custom_model_data: null
+      follow_icon:
+        material: LIME_CONCRETE
+        name: Follow
+        lore:
+          - Make Rufus follow you
+        custom_model_data: null
+      already_following_icon:
+        material: WHITE_CONCRETE
+        name: Following %player%
+        lore:
+          - Rufus is currently following %player%
+        custom_model_data: null
+      unfollow_icon:
+        material: RED_CONCRETE
+        name: Unfollow
+        lore:
+          - Make Rufus stop following you
+        custom_model_data: null
+      interaction_menu:
+        19: interaction_icon
+        21: shop_icon
+        23: sellgui_icon
+        25: follow_state
