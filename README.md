@@ -1,45 +1,54 @@
 ![WanderingMerchants](https://raw.githubusercontent.com/MahinBro001238/WanderingMerchants/main/Banner.png)
 
 ## **Brief Overview**
-Wandering Merchants brings RPG-style merchants to your server. Instead of every shop being in a fixed location like being confined to a single market area, these merchants spawn and roam the world on their own, and stumbling across one out in the wild make the server feel more alive. When a player finds a merchant, the player must give it an item specific to its personality and in return the merchant will allow the player to interact with it to browse and buy items.
+Wandering Merchants brings RPG-style merchants to your server. Instead of every shop being confined to a fixed location, merchants spawn and roam the world on their own. Stumbling across one in the wild makes the server feel more alive. When a player finds a merchant, they can claim it by giving it one of its requested items or paying the configured amount of in-game currency. Once claimed, the merchant allows the player to interact with it to browse and buy items.
 
-## **Minecraft Version And Server Software**
-The latest version plugin was built for Minecraft versions between 26.3 and 1.21.9 running on Paper. It may or may not work on other server software. It should work on forks of Paper such as Purpur and Pufferfish, though it has not been tested on them.
+## **Compatibility**
+The latest version of the plugin was built for Minecraft versions between 1.21.9 and 26.3 running on Paper. It may or may not work on other server software. It should work on forks of Paper such as Purpur and Pufferfish, though it has not been tested on them.
 
 ## **Required Plugins**
-- EconomyShopGUI: https://www.spigotmc.org/resources/economyshopgui.69927/
-  - EconomyShopGUI also requires an economy plugin to function properly
-- Citizens2: Not all Citizens2 builds support 26.3 to 1.21.9, you must choose a specific build based on your Minecraft server's version:
-    - 26.3, 26.2, 26.1.2, 26.1.1: https://ci.citizensnpcs.co/job/citizens2/ (latest)
-    - 1.21.11: https://ci.citizensnpcs.co/job/Citizens2/4250
-    - 1.21.10, 1.21.9: https://ci.citizensnpcs.co/job/Citizens2/4202
+- EconomyShopGUI: https://modrinth.com/plugin/economyshopgui
+  - EconomyShopGUI also requires an economy plugin to function properly.
+- Citizens2: Not all Citizens2 builds support 1.21.9 to 26.3, so you must choose a specific build based on your Minecraft server's version:
+  - 26.3, 26.2, 26.1.2, 26.1.1: https://ci.citizensnpcs.co/job/citizens2/ (latest)
+  - 1.21.11: https://ci.citizensnpcs.co/job/Citizens2/4250
+  - 1.21.10, 1.21.9: https://ci.citizensnpcs.co/job/Citizens2/4202
 
 ## **Setup Guide**
-- Make sure that players have the permissions 'economyshopgui.shop' and 'economyshopgui.sellgui.all' set to false. This makes it so that players can make transactions through the merchants only otherwise why would players even bother to go to a merchant to buy or sell items when they can just do so using commands like `/shop`.
 
-- Make sure to set 'direct-shop-command-console' to 'true' in the EconomyShopGUI's config. This is because if a player were to open a shop, the player could just use the back button to go the main menu of the plugin and access all the other shops that the merchant was not supposed to give access to.
+In EconomyShopGUI's config file, set the `direct-shop-command-console` (line 1350) field in the `disable-back` section to `true`. Otherwise, a player could open a merchant's shop and use the back button to access the main menu and other shops that the merchant was not supposed to provide access to. Set the `sellall` (line 1310), `shop` (line 1313), and `sellgui` (line 1322) fields in the `commands` section in EconomyShopGUI's config file to `false`. Otherwise, players could simply use commands to buy or sell items without visiting a merchant. If you want more control, such as you want to allow those commands to be available to certain players or in certain worlds, it is recommended that you look through their config file more thoroughly for your desired feature or use a permission manager plugin. Whatever method you choose, make sure players cannot just simply buy or sell items without visiting a merchant.
+
+The line numbers provided assume that EconomyShopGUI's config version is 2.0.1.9 (which as of writing this is the latest). If the line numbers do not match, the fields should still be near those lines, If you still cannot find this, please look through the whole config
+
 
 ## **Under The Hood**
-The NPCs themselves are created and controlled through Citizens2. For the actual trading functionality of buying and selling, instead of reinventing a new shop system, the merchants use EconomyShopGUI (which directly plugs into your server's economy) for their shops mean transactions with the merchants uses your existing in-game currency meaning all shop related configuration can be done through EconomyShopGUI's config. Merchants that have not been given their desired items will disappear after a certain amount of time.
+The NPCs themselves are created and controlled through Citizens2. For the actual trading functionality of buying and selling, instead of reinventing a new shop system, the merchants use EconomyShopGUI, which directly plugs into your server's economy. This means transactions with merchants use your existing in-game currency, and shop-related configuration can be done through EconomyShopGUI's config. Unclaimed merchants despawn after the amount of time configured for them.
 
 ## **Commands**
 
 - `/wm spawn <merchant id> [player]` — Spawn a merchant at your location or at another player's location
   - `/wm spawn sylphie` or `/wm spawn sylphie MahinBro`
 
-- `/wm give <merchant id> [player]` — Give a merchant's item to yourself or another player
-  - `/wm give sylphie` or `/wm give sylphie MahinBro`
+- `/wm give <item id> [player]` — Give a merchant item to yourself or another player
+  - `/wm give sylphies_grimoire` or `/wm give sylphies_grimoire MahinBro`
 
-- `/wm recipe <merchant id> [player]` — Open a merchant item's crafting recipe GUI for yourself or another player
-  - `/wm recipe sylphie` or `/wm recipe sylphie MahinBro`
+- `/wm recipe <item id> [player]` — Open a merchant item's crafting recipe GUI for yourself or another player
+  - `/wm recipe sylphies_grimoire` or `/wm recipe sylphies_grimoire MahinBro`
 
-- `/wm get general_config` — View the config data general settings
+- `/wm get general_config` — View the general configuration settings
 
-- `/wm get worlds_config <world name>` — View the config data for a specific world
+- `/wm get worlds_config <world name>` — View the configuration data for a specific world
   - `/wm get worlds_config world`
 
-- `/wm get merchants_config <merchant id>` — View the config data of a merchant
-  - `/wm get merchants_config sylphie`
+- `/wm get item_config <item id>` — View the configuration data for a specific item
+  - `/wm get item_config sylphies_grimoire`
+
+- `/wm get merchants_config <merchant id> <field>` — View a specific field from a merchant's configuration
+  - `/wm get merchants_config sylphie claim_type`
+  - `/wm get merchants_config sylphie unclaimed.interaction_menu`
+
+- `/wm get events_config [event]` — View the configured commands for all events, or for one specific event
+  - `/wm get events_config` or `/wm get events_config on_claim`
 
 - `/wm get npc_data <npc id>` — View the internal data of a merchant NPC set by this plugin
   - `/wm get npc_data 3`
@@ -53,70 +62,54 @@ The NPCs themselves are created and controlled through Citizens2. For the actual
   | Fields | Description | Accepted Values | Example |
   |---|---|---|---|
   | `merchant_id` | The ID of a merchant defined in the config | A merchant ID, or `NULL` | `/wm set npc_data 3 merchant_id sylphie` |
-  | `merchant_variant` | The current state of the merchant NPC | `stray`, `stray_moving`, `shopkeeper`, `shopkeeper_moving`, or `NULL` | `/wm set npc_data 3 merchant_variant shopkeeper` |
-  | `merchant_viewers` | The number of players currently viewing this NPC's GUI. Only for stray variants | An integer, or `NULL` | `/wm set npc_data 3 merchant_viewers 0` |
-  | `creation_time` | The timestamp of when this NPC was spawned | A long integer, or `NULL` | `/wm set npc_data 3 creation_time 1745000000000` |
+  | `merchant_variant` | The current state of the merchant NPC | `unclaimed`, `unclaimed_moving`, `claimed`, `claimed_moving`, or `NULL` | `/wm set npc_data 3 merchant_variant claimed` |
+  | `merchant_viewers` | The number of players currently viewing this NPC's GUI | An integer, or `NULL` | `/wm set npc_data 3 merchant_viewers 0` |
+  | `creation_time` | The timestamp of when the merchant NPC was spawned | A long integer, or `NULL` | `/wm set npc_data 3 creation_time 1745000000000` |
   | `following` | The player this NPC is currently following | An online player's name, or `NULL` to stop following | `/wm set npc_data 3 following MahinBro` |
 
-  Use `NULL` as the value to clear the field.
+  Use `NULL` as the value to clear a field.
 
-- `/wm set item_data id <value|NULL>` — Set the merchant item ID for the item in your main hand
-  - `/wm set item_data id sylphie_scroll`
+- `/wm set item_data item_id <value|NULL>` — Set or remove the merchant item ID on the item in your main hand
+  - `/wm set item_data item_id sylphies_grimoire`
 
-  > ⚠️ **Use with caution.** Setting an item ID on even dirt can cause it to be accepted by a merchant, or setting an incorrect item ID on an actual merchant item can cause it to not be accepted by the merchant. Only use this command if you know what you are doing.
+  > ⚠️ **Use with caution.** Setting an item ID on an unrelated item can cause it to be accepted by a merchant. Setting an incorrect item ID on an actual merchant item can cause it to not be accepted by the merchant. Only use this command if you know what you are doing.
 
-- `/wm set item_data cmd <value|NULL>` — Set the custom model data of the item in your main hand
-  - `/wm set item_data cmd sylphie_grimoire`
+- `/wm set item_data cmd <value|NULL>` — Set or remove the custom model data of the item in your main hand
+  - `/wm set item_data cmd sylphies_grimoire`
 
   > ⚠️ **Use with caution.** Modifying the custom model data of an item may cause it to display a different texture. Only use this command if you know what you are doing.
 
 ## **Events**
 
-You can configure commands to run when certain events occur. All commands are executed by the console after the event has completed. Set an event to `null` if you do not want any commands to run when it occurs other wise, add a list of commands under the event.
+You can configure commands to run when certain events occur. All commands are executed by the console after the event has completed. Set an event to `null` if you do not want any commands to run when it occurs; otherwise, add a list of commands under the event.
 
-| Event | Description |
-|---|---|
-| `on_spawn` | When a merchant spawns into a world |
-| `on_despawn` | When a merchant despawns due to its despawn timer |
-| `on_kill` | When a merchant is killed |
-| `on_click` | When a player clicks on a merchant NPC |
-| `on_convert_to_shopkeeper` | When a non-shopkeeper merchant becomes a shopkeeper |
-| `on_heal` | When a player heals a merchant |
-| `on_item_craft` | When a player crafts an item using a merchant's recipe |
-| `on_follow_start` | When a merchant begins following a player |
-| `on_follow_stop` | When a merchant stops following a player |
+| Event | Description | Available Placeholders |
+|---|---|---|
+| `on_spawn` | When a merchant spawns into a world | `%npc_id%`, `%merchant_id%`, `%merchant_name%`, `%merchant_world%`, `%player%`, ... |
+| `on_despawn` | When a merchant despawns due to its despawn timer | `%npc_id%`, `%merchant_id%`, `%merchant_name%`, `%merchant_variant%`, `%merchant_world%`, ... |
+| `on_death` | When a merchant dies | `%npc_id%`, `%merchant_name%`, `%merchant_world%`, `%player%`, `%player_world%`, ... |
+| `on_click` | When a player clicks on a merchant NPC | `%npc_id%`, `%merchant_name%`, `%merchant_variant%`, `%player%`, `%player_world%`, ... |
+| `on_claim` | When a merchant is claimed | `%npc_id%`, `%merchant_name%`, `%player%`, `%claim_type%`, `%claim_value%`, ... |
+| `on_heal` | When a player heals a merchant | `%npc_id%`, `%merchant_name%`, `%player%`, `%old_health%`, `%new_health%`, ... |
+| `on_item_craft` | When a player crafts an item using a merchant's recipe | `%item_id%`, `%player%`, `%player_world%`, `%player_x%`, `%player_y%`, ... |
+| `on_follow_start` | When a merchant begins following a player | `%npc_id%`, `%merchant_name%`, `%merchant_world%`, `%player%`, `%player_world%`, ... |
+| `on_follow_stop` | When a merchant stops following a player | `%npc_id%`, `%merchant_name%`, `%player%`, `%player_world%`, `%unfollow_reason%`, ... |
 
-### **Available Placeholders**
-
-| Placeholder | Description |
-|---|---|
-| `%npc_id%` | The merchant NPC's Citizens ID |
-| `%merchant_id%` | The merchant's ID |
-| `%merchant_name%` | The merchant NPC's display name |
-| `%merchant_variant%` | The merchant's current variant |
-| `%merchant_shop%` | The merchant's shop name |
-| `%merchant_x%`, `%merchant_y%`, `%merchant_z%` | The merchant's X, Y, and Z coordinates |
-| `%player%` | The player associated with the event |
-| `%player_x%`, `%player_y%`, `%player_z%` | The player's X, Y, and Z coordinates |
-| `%world%` | The world name |
-| `%old_health%` | The merchant's health before being healed (only for `on_heal`) |
-| `%new_health%` | The merchant's health after being healed (only for `on_heal`) |
-
-Read the default config file of the plugin for more information about the events and their placeholders.
+Read the [default config](https://github.com/MahinBro001238/WanderingMerchants/blob/main/src/main/resources/config.yml) for more information.
 
 ## **Permissions**
 
 | Permission | Description | Who has it by default |
 |---|---|---|
-| `wanderingmerchants.wm` | Allows the use of /wm command | Operators only |
+| `wanderingmerchants.wm` | Allows the use of the /wm command | Operators only |
 
 ## **Multi-World Support**
 
-You can have multiple worlds in which merchants can spawn in. You can customize which merchants can spawn in which worlds and how frequently should merchants spawn in a world. You can also customize how rarely a merchant can spawn in a world. Nether and the end are not supproted, only overworld worlds are supported. Read the default config file of the plugin for more information.
+You can configure multiple worlds in which merchants can spawn. You can customize which merchants can spawn in each world, how frequently they spawn, and how rare each merchant is relative to the others. Merchant spawning is supported in overworld worlds only; the Nether and the End are not supported for merchant spawning.
 
 ## **Feeding Mechanism**
 
-You can heal a merchant. To do so, click the health icon in its GUI while holding a food item in your main hand. THe available food items are:
+You can heal a merchant by clicking the health icon in its interaction menu while holding a food item in your main hand. The available food items are:
 
 | Food | Health Restored |
 |---|---:|
